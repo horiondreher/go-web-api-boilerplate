@@ -14,10 +14,11 @@ import (
 
 const createUser = `-- name: CreateUser :one
 INSERT INTO "user" (
-	"email"
+	"merchant_id"
+	, "role"
+	, "email"
 	, "password"
 	, "full_name"
-	, "is_staff"
 	, "is_active"
 	, "last_login"
 	)
@@ -28,7 +29,9 @@ VALUES (
 	, $4
 	, $5
 	, $6
+	, $7
 	) RETURNING "uid"
+	, "merchant_id"
 	, "email"
 	, "full_name"
 	, "created_at"
@@ -36,16 +39,18 @@ VALUES (
 `
 
 type CreateUserParams struct {
-	Email     string
-	Password  string
-	FullName  string
-	IsStaff   bool
-	IsActive  bool
-	LastLogin time.Time
+	MerchantID uuid.UUID
+	Role       UserRole
+	Email      string
+	Password   string
+	FullName   string
+	IsActive   bool
+	LastLogin  time.Time
 }
 
 type CreateUserRow struct {
 	UID        uuid.UUID
+	MerchantID uuid.UUID
 	Email      string
 	FullName   string
 	CreatedAt  time.Time
@@ -54,16 +59,18 @@ type CreateUserRow struct {
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error) {
 	row := q.db.QueryRow(ctx, createUser,
+		arg.MerchantID,
+		arg.Role,
 		arg.Email,
 		arg.Password,
 		arg.FullName,
-		arg.IsStaff,
 		arg.IsActive,
 		arg.LastLogin,
 	)
 	var i CreateUserRow
 	err := row.Scan(
 		&i.UID,
+		&i.MerchantID,
 		&i.Email,
 		&i.FullName,
 		&i.CreatedAt,
@@ -72,22 +79,56 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateU
 	return i, err
 }
 
-const getUser = `-- name: GetUser :one
-SELECT id, uid, email, password, full_name, is_staff, is_active, last_login, created_at, modified_at
+const getUserByMerchantAndEmail = `-- name: GetUserByMerchantAndEmail :one
+SELECT
+	"id",
+	"merchant_id",
+	"role",
+	"uid",
+	"email",
+	"password",
+	"full_name",
+	"is_active",
+	COALESCE("last_login", CURRENT_TIMESTAMP) AS "last_login",
+	"created_at",
+	"modified_at"
 FROM "user"
-WHERE "email" = $1 LIMIT 1
+WHERE "merchant_id" = $1
+	AND "email" = $2
+	AND "deleted_at" IS NULL
+LIMIT 1
 `
 
-func (q *Queries) GetUser(ctx context.Context, email string) (User, error) {
-	row := q.db.QueryRow(ctx, getUser, email)
-	var i User
+type GetUserByMerchantAndEmailParams struct {
+	MerchantID uuid.UUID
+	Email      string
+}
+
+type GetUserByMerchantAndEmailRow struct {
+	ID         int64
+	MerchantID uuid.UUID
+	Role       UserRole
+	UID        uuid.UUID
+	Email      string
+	Password   string
+	FullName   string
+	IsActive   bool
+	LastLogin  time.Time
+	CreatedAt  time.Time
+	ModifiedAt time.Time
+}
+
+func (q *Queries) GetUserByMerchantAndEmail(ctx context.Context, arg GetUserByMerchantAndEmailParams) (GetUserByMerchantAndEmailRow, error) {
+	row := q.db.QueryRow(ctx, getUserByMerchantAndEmail, arg.MerchantID, arg.Email)
+	var i GetUserByMerchantAndEmailRow
 	err := row.Scan(
 		&i.ID,
+		&i.MerchantID,
+		&i.Role,
 		&i.UID,
 		&i.Email,
 		&i.Password,
 		&i.FullName,
-		&i.IsStaff,
 		&i.IsActive,
 		&i.LastLogin,
 		&i.CreatedAt,
@@ -96,22 +137,56 @@ func (q *Queries) GetUser(ctx context.Context, email string) (User, error) {
 	return i, err
 }
 
-const getUserByUID = `-- name: GetUserByUID :one
-SELECT id, uid, email, password, full_name, is_staff, is_active, last_login, created_at, modified_at
+const getUserByMerchantAndUID = `-- name: GetUserByMerchantAndUID :one
+SELECT
+	"id",
+	"merchant_id",
+	"role",
+	"uid",
+	"email",
+	"password",
+	"full_name",
+	"is_active",
+	COALESCE("last_login", CURRENT_TIMESTAMP) AS "last_login",
+	"created_at",
+	"modified_at"
 FROM "user"
-WHERE "uid" = $1 LIMIT 1
+WHERE "merchant_id" = $1
+	AND "uid" = $2
+	AND "deleted_at" IS NULL
+LIMIT 1
 `
 
-func (q *Queries) GetUserByUID(ctx context.Context, uid uuid.UUID) (User, error) {
-	row := q.db.QueryRow(ctx, getUserByUID, uid)
-	var i User
+type GetUserByMerchantAndUIDParams struct {
+	MerchantID uuid.UUID
+	UID        uuid.UUID
+}
+
+type GetUserByMerchantAndUIDRow struct {
+	ID         int64
+	MerchantID uuid.UUID
+	Role       UserRole
+	UID        uuid.UUID
+	Email      string
+	Password   string
+	FullName   string
+	IsActive   bool
+	LastLogin  time.Time
+	CreatedAt  time.Time
+	ModifiedAt time.Time
+}
+
+func (q *Queries) GetUserByMerchantAndUID(ctx context.Context, arg GetUserByMerchantAndUIDParams) (GetUserByMerchantAndUIDRow, error) {
+	row := q.db.QueryRow(ctx, getUserByMerchantAndUID, arg.MerchantID, arg.UID)
+	var i GetUserByMerchantAndUIDRow
 	err := row.Scan(
 		&i.ID,
+		&i.MerchantID,
+		&i.Role,
 		&i.UID,
 		&i.Email,
 		&i.Password,
 		&i.FullName,
-		&i.IsStaff,
 		&i.IsActive,
 		&i.LastLogin,
 		&i.CreatedAt,

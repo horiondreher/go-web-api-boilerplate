@@ -1,15 +1,27 @@
 BEGIN;
 
--- Drop constraints
-ALTER TABLE "session" DROP CONSTRAINT "fk_user_email";
+DROP TABLE IF EXISTS "order_item";
+DROP TABLE IF EXISTS "order";
+DROP TABLE IF EXISTS "payment_method";
+DROP TABLE IF EXISTS "inventory";
+DROP TABLE IF EXISTS "cart_item_addon";
+DROP TABLE IF EXISTS "cart_item";
+DROP TABLE IF EXISTS "cart";
+DROP TABLE IF EXISTS "product_addon";
+DROP TABLE IF EXISTS "discount";
+DROP TABLE IF EXISTS "product";
+DROP TABLE IF EXISTS "subscription";
+DROP TABLE IF EXISTS "session";
+DROP TABLE IF EXISTS "user";
+DROP TABLE IF EXISTS "branch";
+DROP TABLE IF EXISTS "merchant";
 
--- Drop indexes
-DROP INDEX "session_uid_idx";
-DROP INDEX "user_uid_idx";
-DROP INDEX "user_email_idx";
-
--- Drop tables
-DROP TABLE "session";
-DROP TABLE "user";
+DROP TYPE IF EXISTS payment_method_type;
+DROP TYPE IF EXISTS discount_type;
+DROP TYPE IF EXISTS fulfillment_type;
+DROP TYPE IF EXISTS order_status;
+DROP TYPE IF EXISTS user_role;
+DROP TYPE IF EXISTS subscription_status;
+DROP TYPE IF EXISTS merchant_type;
 
 COMMIT;

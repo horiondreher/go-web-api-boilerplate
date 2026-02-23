@@ -11,6 +11,8 @@ import (
 	"github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/httputils"
 	"github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/middleware"
 	"github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/token"
+	v1admin "github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1/admin"
+	v1owner "github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1/owner"
 	"github.com/horiondreher/go-web-api-boilerplate/internal/domain/domainerr"
 	"github.com/horiondreher/go-web-api-boilerplate/internal/domain/ports"
 	"github.com/horiondreher/go-web-api-boilerplate/internal/utils"
@@ -36,16 +38,16 @@ func setupValidator() {
 }
 
 type HTTPAdapter struct {
-	userService ports.UserService
+	userService ports.ApplicationService
 
 	config *utils.Config
 	router *chi.Mux
 	server *http.Server
 
-	tokenMaker *token.PasetoMaker
+	tokenMaker *token.JWTMaker
 }
 
-func NewHTTPAdapter(userService ports.UserService) (*HTTPAdapter, error) {
+func NewHTTPAdapter(userService ports.ApplicationService) (*HTTPAdapter, error) {
 	httpAdapter := &HTTPAdapter{
 		userService: userService,
 		config:      utils.GetConfig(),
@@ -95,6 +97,48 @@ func (adapter *HTTPAdapter) setupRouter() {
 	v1Router.Use(middleware.RequestID)
 	v1Router.Use(middleware.Logger)
 
+	adminWrap := func(handler v1admin.HandlerFunc) http.HandlerFunc {
+		return adapter.handlerWrapper(HandlerWrapper(handler))
+	}
+
+	ownerWrap := func(handler v1owner.HandlerFunc) http.HandlerFunc {
+		return adapter.handlerWrapper(HandlerWrapper(handler))
+	}
+
+	adminRouter := chi.NewRouter()
+	v1admin.RegisterRoutes(adminRouter, adminWrap, v1admin.Handlers{
+		CreateMerchant:     adapter.createMerchant,
+		CreateBranch:       adapter.createBranch,
+		CreateDeliveryArea: adapter.createDeliveryArea,
+		CreateVATRule:      adapter.createVATRule,
+		CreateSubscription: adapter.createSubscription,
+	})
+	v1Router.Mount("/admin", adminRouter)
+
+	ownerRouter := chi.NewRouter()
+	v1owner.RegisterPublicRoutes(ownerRouter, ownerWrap, v1owner.Handlers{
+		CreateCartItem:    adapter.createCartItem,
+		ListDeliveryAreas: adapter.listDeliveryAreas,
+		CreateOrder:       adapter.createOrder,
+	})
+
+	ownerRouter.Group(func(r chi.Router) {
+		r.Use(middleware.Authentication(adapter.tokenMaker))
+		r.Use(adapter.merchantClaimsGuard)
+
+		v1owner.RegisterRoutes(r, ownerWrap, v1owner.Handlers{
+			CreateProduct:             adapter.createProduct,
+			CreateDiscount:            adapter.createDiscount,
+			CreateProductAddon:        adapter.createProductAddon,
+			UpsertInventoryForProduct: adapter.upsertInventoryForProduct,
+			UpdateOrderStatus:         adapter.updateOrderStatus,
+			CreatePaymentMethod:       adapter.createPaymentMethod,
+			ListPaymentMethods:        adapter.listPaymentMethods,
+			PayOrder:                  adapter.payOrder,
+		})
+	})
+	v1Router.Mount("/owner", ownerRouter)
+
 	v1Router.Post("/users", adapter.handlerWrapper(adapter.createUser))
 	v1Router.Post("/login", adapter.handlerWrapper(adapter.loginUser))
 	v1Router.Post("/renew-token", adapter.handlerWrapper(adapter.renewAccessToken))
@@ -141,7 +185,7 @@ func (adapter *HTTPAdapter) printRoutes(method string, route string, handler htt
 }
 
 func (adapter *HTTPAdapter) setupTokenMaker() error {
-	tokenMaker, err := token.NewPasetoMaker(adapter.config.TokenSymmetricKey)
+	tokenMaker, err := token.NewJWTMaker(adapter.config.TokenSymmetricKey)
 	if err != nil {
 		return err
 	}
