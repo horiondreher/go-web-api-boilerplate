@@ -7,20 +7,24 @@ import (
 	"github.com/horiondreher/go-web-api-boilerplate/internal/domain/domainerr"
 )
 
-func notFoundResponse(w http.ResponseWriter, r *http.Request) {
-	httpError := domainerr.HTTPErrorBody{
-		Code:   domainerr.NotFoundError,
-		Errors: "The requested resource was not found",
-	}
+const (
+	notFoundMessage         = "The requested resource was not found"
+	methodNotAllowedMessage = "The request method is not allowed"
+)
 
-	_ = httputils.Encode(w, r, http.StatusNotFound, httpError)
+func notFoundResponse(w http.ResponseWriter, r *http.Request) {
+	writeHTTPError(w, r, http.StatusNotFound, domainerr.NotFoundError, notFoundMessage)
 }
 
 func methodNotAllowedResponse(w http.ResponseWriter, r *http.Request) {
+	writeHTTPError(w, r, http.StatusMethodNotAllowed, domainerr.MehodNotAllowedError, methodNotAllowedMessage)
+}
+
+func writeHTTPError(w http.ResponseWriter, r *http.Request, statusCode int, errorCode string, errorMsg string) {
 	httpError := domainerr.HTTPErrorBody{
-		Code:   domainerr.MehodNotAllowedError,
-		Errors: "The request method is not allowed",
+		Code:   errorCode,
+		Errors: errorMsg,
 	}
 
-	_ = httputils.Encode(w, r, http.StatusMethodNotAllowed, httpError)
+	_ = httputils.Encode(w, r, statusCode, httpError)
 }

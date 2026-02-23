@@ -14,7 +14,7 @@ import (
 
 const createSubscription = `-- name: CreateSubscription :one
 INSERT INTO "subscription" (
-    "tenant_id",
+    "merchant_id",
     "plan",
     "status",
     "starts_at",
@@ -27,20 +27,20 @@ VALUES (
     $4,
     $5
 )
-RETURNING "id", "tenant_id", "plan", "status", "starts_at", "ends_at", "created_at", "modified_at"
+RETURNING "id", "merchant_id", "plan", "status", "starts_at", "ends_at", "created_at", "modified_at"
 `
 
 type CreateSubscriptionParams struct {
-	TenantID uuid.UUID
-	Plan     string
-	Status   SubscriptionStatus
-	StartsAt time.Time
-	EndsAt   time.Time
+	MerchantID uuid.UUID
+	Plan       string
+	Status     SubscriptionStatus
+	StartsAt   time.Time
+	EndsAt     time.Time
 }
 
 type CreateSubscriptionRow struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	Plan       string
 	Status     SubscriptionStatus
 	StartsAt   time.Time
@@ -51,7 +51,7 @@ type CreateSubscriptionRow struct {
 
 func (q *Queries) CreateSubscription(ctx context.Context, arg CreateSubscriptionParams) (CreateSubscriptionRow, error) {
 	row := q.db.QueryRow(ctx, createSubscription,
-		arg.TenantID,
+		arg.MerchantID,
 		arg.Plan,
 		arg.Status,
 		arg.StartsAt,
@@ -60,7 +60,7 @@ func (q *Queries) CreateSubscription(ctx context.Context, arg CreateSubscription
 	var i CreateSubscriptionRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
+		&i.MerchantID,
 		&i.Plan,
 		&i.Status,
 		&i.StartsAt,

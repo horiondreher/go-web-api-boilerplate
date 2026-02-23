@@ -16,7 +16,7 @@ type loginResponseForAuthHelperTest struct {
 	AccessToken string `json:"access_token"`
 }
 
-func createAccessTokenForTenantTest(t *testing.T, server *HTTPAdapter, host string) string {
+func createAccessTokenForMerchantTest(t *testing.T, server *HTTPAdapter, host string) string {
 	t.Helper()
 
 	password := utils.RandomString(10)

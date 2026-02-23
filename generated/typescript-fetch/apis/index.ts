@@ -6,5 +6,5 @@ export * from './InventoryApi';
 export * from './OrdersApi';
 export * from './PaymentsApi';
 export * from './ProductsApi';
-export * from './TenantsApi';
+export * from './MerchantsApi';
 export * from './UsersApi';

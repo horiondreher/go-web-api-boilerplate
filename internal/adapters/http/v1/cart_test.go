@@ -2,7 +2,6 @@ package v1
 
 import (
 	"bytes"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -13,24 +12,20 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type createUserResponseForCartTest struct {
-	UID uuid.UUID `json:"uid"`
-}
-
-func Test_Cart_CreateItem_TenantAwareFlow(t *testing.T) {
+func Test_Cart_CreateItem_MerchantAwareFlow(t *testing.T) {
 	server, err := NewHTTPAdapter(testUserService)
 	require.NoError(t, err)
 
 	bakerySlug := "bakery-" + utils.RandomString(6)
 	bakeryDomain := bakerySlug + ".localhost"
-	bakeryID := createTenantForProductFlow(t, server, bakerySlug, bakeryDomain, "bakery")
+	bakeryID := createMerchantForProductFlow(t, server, bakerySlug, bakeryDomain, "bakery")
 	createSubscriptionForProductFlow(t, server, bakeryID, bakeryDomain, "active")
-	bakeryAccessToken := createAccessTokenForTenantTest(t, server, bakeryDomain)
+	bakeryAccessToken := createAccessTokenForMerchantTest(t, server, bakeryDomain)
 
-	productBody := `{"name":"Chocolate Fudge Cake","sku":"BK-CART-001","price":1299,"vat_percent":15}`
+	productBody := `{"name":"Chocolate Fudge Cake","sku":"BK-CART-001","base_price":1299}`
 	productID := createProductForProductFlow(t, server, bakeryDomain, bakeryAccessToken, productBody, http.StatusCreated)
 
-	inventoryReq, err := http.NewRequest(http.MethodPut, fmt.Sprintf("/api/v1/inventory/%s", productID), bytes.NewBufferString(`{"in_stock":5}`))
+	inventoryReq, err := http.NewRequest(http.MethodPut, fmt.Sprintf("/api/v1/owner/inventory/%s", productID), bytes.NewBufferString(`{"in_stock":5}`))
 	require.NoError(t, err)
 	inventoryReq.Host = bakeryDomain
 	setBearerToken(inventoryReq, bakeryAccessToken)
@@ -38,9 +33,9 @@ func Test_Cart_CreateItem_TenantAwareFlow(t *testing.T) {
 	server.router.ServeHTTP(inventoryRecorder, inventoryReq)
 	require.Equal(t, http.StatusOK, inventoryRecorder.Code)
 
-	userUID := createUserForTenantCartTest(t, server, bakeryDomain)
+	sessionID := createFrontendSessionIDForCartTest()
 
-	addReq, err := http.NewRequest(http.MethodPost, "/api/v1/cart/items", bytes.NewBufferString(fmt.Sprintf(`{"user_uid":"%s","product_id":"%s","quantity":2,"note":"Happy birthday"}`, userUID, productID)))
+	addReq, err := http.NewRequest(http.MethodPost, "/api/v1/owner/cart/items", bytes.NewBufferString(fmt.Sprintf(`{"session_id":"%s","product_id":"%s","quantity":2,"vat_percent":15,"note":"Happy birthday"}`, sessionID, productID)))
 	require.NoError(t, err)
 	addReq.Host = bakeryDomain
 	setBearerToken(addReq, bakeryAccessToken)
@@ -48,7 +43,7 @@ func Test_Cart_CreateItem_TenantAwareFlow(t *testing.T) {
 	server.router.ServeHTTP(addRecorder, addReq)
 	require.Equal(t, http.StatusOK, addRecorder.Code)
 
-	insufficientReq, err := http.NewRequest(http.MethodPost, "/api/v1/cart/items", bytes.NewBufferString(fmt.Sprintf(`{"user_uid":"%s","product_id":"%s","quantity":10}`, userUID, productID)))
+	insufficientReq, err := http.NewRequest(http.MethodPost, "/api/v1/owner/cart/items", bytes.NewBufferString(fmt.Sprintf(`{"session_id":"%s","product_id":"%s","quantity":10,"vat_percent":15}`, sessionID, productID)))
 	require.NoError(t, err)
 	insufficientReq.Host = bakeryDomain
 	setBearerToken(insufficientReq, bakeryAccessToken)
@@ -57,20 +52,37 @@ func Test_Cart_CreateItem_TenantAwareFlow(t *testing.T) {
 	require.Equal(t, http.StatusConflict, insufficientRecorder.Code)
 }
 
-func createUserForTenantCartTest(t *testing.T, server *HTTPAdapter, host string) uuid.UUID {
-	t.Helper()
-	body := fmt.Sprintf(`{"full_name":"%s","email":"%s","password":"%s"}`, utils.RandomString(8), utils.RandomEmail(), utils.RandomString(10))
-	req, err := http.NewRequest(http.MethodPost, "/api/v1/users", bytes.NewBufferString(body))
+func Test_Cart_CreateItem_GuestWithoutJWT(t *testing.T) {
+	server, err := NewHTTPAdapter(testUserService)
 	require.NoError(t, err)
-	req.Host = host
-	recorder := httptest.NewRecorder()
-	server.router.ServeHTTP(recorder, req)
-	require.Equal(t, http.StatusCreated, recorder.Code)
 
-	var userRes createUserResponseForCartTest
-	err = json.NewDecoder(recorder.Body).Decode(&userRes)
+	bakerySlug := "bakery-" + utils.RandomString(6)
+	bakeryDomain := bakerySlug + ".localhost"
+	bakeryID := createMerchantForProductFlow(t, server, bakerySlug, bakeryDomain, "bakery")
+	createSubscriptionForProductFlow(t, server, bakeryID, bakeryDomain, "active")
+	bakeryAccessToken := createAccessTokenForMerchantTest(t, server, bakeryDomain)
+
+	productBody := `{"name":"Guest Cart Cake","sku":"BK-CART-GUEST-001","base_price":1399}`
+	productID := createProductForProductFlow(t, server, bakeryDomain, bakeryAccessToken, productBody, http.StatusCreated)
+
+	inventoryReq, err := http.NewRequest(http.MethodPut, fmt.Sprintf("/api/v1/owner/inventory/%s", productID), bytes.NewBufferString(`{"in_stock":5}`))
 	require.NoError(t, err)
-	require.NotEqual(t, uuid.Nil, userRes.UID)
+	inventoryReq.Host = bakeryDomain
+	setBearerToken(inventoryReq, bakeryAccessToken)
+	inventoryRecorder := httptest.NewRecorder()
+	server.router.ServeHTTP(inventoryRecorder, inventoryReq)
+	require.Equal(t, http.StatusOK, inventoryRecorder.Code)
 
-	return userRes.UID
+	sessionID := createFrontendSessionIDForCartTest()
+
+	addReq, err := http.NewRequest(http.MethodPost, "/api/v1/owner/cart/items", bytes.NewBufferString(fmt.Sprintf(`{"session_id":"%s","product_id":"%s","quantity":1,"vat_percent":15}`, sessionID, productID)))
+	require.NoError(t, err)
+	addReq.Host = bakeryDomain
+	addRecorder := httptest.NewRecorder()
+	server.router.ServeHTTP(addRecorder, addReq)
+	require.Equal(t, http.StatusOK, addRecorder.Code)
+}
+
+func createFrontendSessionIDForCartTest() uuid.UUID {
+	return uuid.New()
 }

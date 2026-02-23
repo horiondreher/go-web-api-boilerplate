@@ -12,7 +12,7 @@ Just writing some golang with things that I like to see in a Web API
 - Versioned HTTP Handler
 - SQL type safety with SQLC
 - Migrations with golang migrate
-- PASETO tokens instead of JWT
+- JWT bearer tokens
 - Access and Refresh Tokens
 - Tests that uses Testcontainers instead of mocks
 - Testing scripts that uses cURL and jq (f* Postman)

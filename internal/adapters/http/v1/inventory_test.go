@@ -11,26 +11,26 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func Test_Inventory_Upsert_TenantProtection(t *testing.T) {
+func Test_Inventory_Upsert_MerchantProtection(t *testing.T) {
 	server, err := NewHTTPAdapter(testUserService)
 	require.NoError(t, err)
 
 	bakerySlug := "bakery-" + utils.RandomString(6)
 	bakeryDomain := bakerySlug + ".localhost"
-	bakeryID := createTenantForProductFlow(t, server, bakerySlug, bakeryDomain, "bakery")
+	bakeryID := createMerchantForProductFlow(t, server, bakerySlug, bakeryDomain, "bakery")
 	createSubscriptionForProductFlow(t, server, bakeryID, bakeryDomain, "active")
-	bakeryAccessToken := createAccessTokenForTenantTest(t, server, bakeryDomain)
+	bakeryAccessToken := createAccessTokenForMerchantTest(t, server, bakeryDomain)
 
 	restaurantSlug := "restaurant-" + utils.RandomString(6)
 	restaurantDomain := restaurantSlug + ".localhost"
-	restaurantID := createTenantForProductFlow(t, server, restaurantSlug, restaurantDomain, "restaurant")
+	restaurantID := createMerchantForProductFlow(t, server, restaurantSlug, restaurantDomain, "restaurant")
 	createSubscriptionForProductFlow(t, server, restaurantID, restaurantDomain, "active")
-	restaurantAccessToken := createAccessTokenForTenantTest(t, server, restaurantDomain)
+	restaurantAccessToken := createAccessTokenForMerchantTest(t, server, restaurantDomain)
 
-	bakeryProductID := createProductForProductFlow(t, server, bakeryDomain, bakeryAccessToken, `{"name":"Cake","sku":"BK-INV-001","price":999,"vat_percent":15}`, http.StatusCreated)
-	restaurantProductID := createProductForProductFlow(t, server, restaurantDomain, restaurantAccessToken, `{"name":"Biryani","sku":"RST-INV-001","price":899,"vat_percent":5}`, http.StatusCreated)
+	bakeryProductID := createProductForProductFlow(t, server, bakeryDomain, bakeryAccessToken, `{"name":"Cake","sku":"BK-INV-001","base_price":999}`, http.StatusCreated)
+	restaurantProductID := createProductForProductFlow(t, server, restaurantDomain, restaurantAccessToken, `{"name":"Biryani","sku":"RST-INV-001","base_price":899}`, http.StatusCreated)
 
-	updateReq, err := http.NewRequest(http.MethodPut, fmt.Sprintf("/api/v1/inventory/%s", bakeryProductID), bytes.NewBufferString(`{"in_stock":40}`))
+	updateReq, err := http.NewRequest(http.MethodPut, fmt.Sprintf("/api/v1/owner/inventory/%s", bakeryProductID), bytes.NewBufferString(`{"in_stock":40}`))
 	require.NoError(t, err)
 	updateReq.Host = bakeryDomain
 	setBearerToken(updateReq, bakeryAccessToken)
@@ -38,11 +38,11 @@ func Test_Inventory_Upsert_TenantProtection(t *testing.T) {
 	server.router.ServeHTTP(updateRecorder, updateReq)
 	require.Equal(t, http.StatusOK, updateRecorder.Code)
 
-	crossTenantReq, err := http.NewRequest(http.MethodPut, fmt.Sprintf("/api/v1/inventory/%s", restaurantProductID), bytes.NewBufferString(`{"in_stock":10}`))
+	crossMerchantReq, err := http.NewRequest(http.MethodPut, fmt.Sprintf("/api/v1/owner/inventory/%s", restaurantProductID), bytes.NewBufferString(`{"in_stock":10}`))
 	require.NoError(t, err)
-	crossTenantReq.Host = bakeryDomain
-	setBearerToken(crossTenantReq, bakeryAccessToken)
-	crossTenantRecorder := httptest.NewRecorder()
-	server.router.ServeHTTP(crossTenantRecorder, crossTenantReq)
-	require.Equal(t, http.StatusUnauthorized, crossTenantRecorder.Code)
+	crossMerchantReq.Host = bakeryDomain
+	setBearerToken(crossMerchantReq, bakeryAccessToken)
+	crossMerchantRecorder := httptest.NewRecorder()
+	server.router.ServeHTTP(crossMerchantRecorder, crossMerchantReq)
+	require.Equal(t, http.StatusUnauthorized, crossMerchantRecorder.Code)
 }

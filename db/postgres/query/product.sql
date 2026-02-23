@@ -1,10 +1,9 @@
 -- name: CreateProduct :one
 INSERT INTO "product" (
-    "tenant_id",
+    "merchant_id",
     "name",
     "sku",
-    "price",
-    "vat_percent",
+  "base_price",
     "is_preorder",
     "made_to_order",
     "requires_prescription",
@@ -20,15 +19,14 @@ VALUES (
     $6,
     $7,
     $8,
-    $9,
-    $10
+    $9
 )
-RETURNING "id", "tenant_id", "name", "sku", "price", "vat_percent", "is_preorder", "made_to_order", "requires_prescription", "available_for_delivery", "available_for_pickup", "created_at", "modified_at";
+RETURNING "id", "merchant_id", "name", "sku", "base_price", "is_preorder", "made_to_order", "requires_prescription", "available_for_delivery", "available_for_pickup", "created_at", "modified_at";
 
--- name: GetProductByTenantAndID :one
-SELECT "id", "tenant_id", "name", "sku", "price", "vat_percent", "is_preorder", "made_to_order", "requires_prescription", "available_for_delivery", "available_for_pickup", "created_at", "modified_at"
+-- name: GetProductByMerchantAndID :one
+SELECT "id", "merchant_id", "name", "sku", "base_price", "is_preorder", "made_to_order", "requires_prescription", "available_for_delivery", "available_for_pickup", "created_at", "modified_at"
 FROM "product"
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
   AND "id" = $2
   AND "deleted_at" IS NULL
 LIMIT 1;

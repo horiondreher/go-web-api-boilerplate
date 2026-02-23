@@ -7,7 +7,7 @@
 Name | Type
 ------------ | -------------
 `id` | string
-`tenantId` | string
+`merchantId` | string
 `productId` | string
 `inStock` | number
 `reserved` | number
@@ -20,7 +20,7 @@ import type { UpsertInventoryResponse } from ''
 // TODO: Update the object below with actual values
 const example = {
   "id": null,
-  "tenantId": null,
+  "merchantId": null,
   "productId": null,
   "inStock": null,
   "reserved": null,

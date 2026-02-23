@@ -10,16 +10,14 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createProduct = `-- name: CreateProduct :one
 INSERT INTO "product" (
-    "tenant_id",
+    "merchant_id",
     "name",
     "sku",
-    "price",
-    "vat_percent",
+	"base_price",
     "is_preorder",
     "made_to_order",
     "requires_prescription",
@@ -35,18 +33,16 @@ VALUES (
     $6,
     $7,
     $8,
-    $9,
-    $10
+	$9
 )
-RETURNING "id", "tenant_id", "name", "sku", "price", "vat_percent", "is_preorder", "made_to_order", "requires_prescription", "available_for_delivery", "available_for_pickup", "created_at", "modified_at"
+RETURNING "id", "merchant_id", "name", "sku", "base_price", "is_preorder", "made_to_order", "requires_prescription", "available_for_delivery", "available_for_pickup", "created_at", "modified_at"
 `
 
 type CreateProductParams struct {
-	TenantID             uuid.UUID
+	MerchantID           uuid.UUID
 	Name                 string
 	Sku                  string
-	Price                int64
-	VatPercent           pgtype.Numeric
+	BasePrice            int64
 	IsPreorder           bool
 	MadeToOrder          bool
 	RequiresPrescription bool
@@ -56,11 +52,10 @@ type CreateProductParams struct {
 
 type CreateProductRow struct {
 	ID                   uuid.UUID
-	TenantID             uuid.UUID
+	MerchantID           uuid.UUID
 	Name                 string
 	Sku                  string
-	Price                int64
-	VatPercent           pgtype.Numeric
+	BasePrice            int64
 	IsPreorder           bool
 	MadeToOrder          bool
 	RequiresPrescription bool
@@ -72,11 +67,10 @@ type CreateProductRow struct {
 
 func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) (CreateProductRow, error) {
 	row := q.db.QueryRow(ctx, createProduct,
-		arg.TenantID,
+		arg.MerchantID,
 		arg.Name,
 		arg.Sku,
-		arg.Price,
-		arg.VatPercent,
+		arg.BasePrice,
 		arg.IsPreorder,
 		arg.MadeToOrder,
 		arg.RequiresPrescription,
@@ -86,11 +80,10 @@ func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) (C
 	var i CreateProductRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
+		&i.MerchantID,
 		&i.Name,
 		&i.Sku,
-		&i.Price,
-		&i.VatPercent,
+		&i.BasePrice,
 		&i.IsPreorder,
 		&i.MadeToOrder,
 		&i.RequiresPrescription,
@@ -102,27 +95,26 @@ func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) (C
 	return i, err
 }
 
-const getProductByTenantAndID = `-- name: GetProductByTenantAndID :one
-SELECT "id", "tenant_id", "name", "sku", "price", "vat_percent", "is_preorder", "made_to_order", "requires_prescription", "available_for_delivery", "available_for_pickup", "created_at", "modified_at"
+const getProductByMerchantAndID = `-- name: GetProductByMerchantAndID :one
+SELECT "id", "merchant_id", "name", "sku", "base_price", "is_preorder", "made_to_order", "requires_prescription", "available_for_delivery", "available_for_pickup", "created_at", "modified_at"
 FROM "product"
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
   AND "id" = $2
   AND "deleted_at" IS NULL
 LIMIT 1
 `
 
-type GetProductByTenantAndIDParams struct {
-	TenantID uuid.UUID
-	ID       uuid.UUID
+type GetProductByMerchantAndIDParams struct {
+	MerchantID uuid.UUID
+	ID         uuid.UUID
 }
 
-type GetProductByTenantAndIDRow struct {
+type GetProductByMerchantAndIDRow struct {
 	ID                   uuid.UUID
-	TenantID             uuid.UUID
+	MerchantID           uuid.UUID
 	Name                 string
 	Sku                  string
-	Price                int64
-	VatPercent           pgtype.Numeric
+	BasePrice            int64
 	IsPreorder           bool
 	MadeToOrder          bool
 	RequiresPrescription bool
@@ -132,16 +124,15 @@ type GetProductByTenantAndIDRow struct {
 	ModifiedAt           time.Time
 }
 
-func (q *Queries) GetProductByTenantAndID(ctx context.Context, arg GetProductByTenantAndIDParams) (GetProductByTenantAndIDRow, error) {
-	row := q.db.QueryRow(ctx, getProductByTenantAndID, arg.TenantID, arg.ID)
-	var i GetProductByTenantAndIDRow
+func (q *Queries) GetProductByMerchantAndID(ctx context.Context, arg GetProductByMerchantAndIDParams) (GetProductByMerchantAndIDRow, error) {
+	row := q.db.QueryRow(ctx, getProductByMerchantAndID, arg.MerchantID, arg.ID)
+	var i GetProductByMerchantAndIDRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
+		&i.MerchantID,
 		&i.Name,
 		&i.Sku,
-		&i.Price,
-		&i.VatPercent,
+		&i.BasePrice,
 		&i.IsPreorder,
 		&i.MadeToOrder,
 		&i.RequiresPrescription,

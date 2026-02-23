@@ -24,7 +24,7 @@ export interface CreateSubscriptionRequest {
      * @type {string}
      * @memberof CreateSubscriptionRequest
      */
-    tenantId: string;
+    merchantId: string;
     /**
      * 
      * @type {string}
@@ -69,7 +69,7 @@ export type CreateSubscriptionRequestStatusEnum = typeof CreateSubscriptionReque
  * Check if a given object implements the CreateSubscriptionRequest interface.
  */
 export function instanceOfCreateSubscriptionRequest(value: object): value is CreateSubscriptionRequest {
-    if (!('tenantId' in value) || value['tenantId'] === undefined) return false;
+    if (!('merchantId' in value) || value['merchantId'] === undefined) return false;
     if (!('plan' in value) || value['plan'] === undefined) return false;
     if (!('status' in value) || value['status'] === undefined) return false;
     return true;
@@ -85,7 +85,7 @@ export function CreateSubscriptionRequestFromJSONTyped(json: any, ignoreDiscrimi
     }
     return {
         
-        'tenantId': json['tenant_id'],
+        'merchantId': json['merchant_id'],
         'plan': json['plan'],
         'status': json['status'],
         'startsAt': json['starts_at'] == null ? undefined : (new Date(json['starts_at'])),
@@ -104,7 +104,7 @@ export function CreateSubscriptionRequestToJSONTyped(value?: CreateSubscriptionR
 
     return {
         
-        'tenant_id': value['tenantId'],
+        'merchant_id': value['merchantId'],
         'plan': value['plan'],
         'status': value['status'],
         'starts_at': value['startsAt'] == null ? value['startsAt'] : value['startsAt'].toISOString(),

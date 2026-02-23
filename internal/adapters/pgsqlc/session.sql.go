@@ -14,7 +14,7 @@ import (
 
 const createSession = `-- name: CreateSession :one
 INSERT INTO "session" (
-	"tenant_id"
+	"merchant_id"
 	, "uid"
 	, "user_email"
 	, "refresh_token"
@@ -32,11 +32,11 @@ VALUES (
 	, $6
 	, $7
 	, $8
-	) RETURNING id, uid, user_email, refresh_token, user_agent, client_ip, is_blocked, expires_at, created_at, tenant_id
+	) RETURNING id, uid, merchant_id, user_email, refresh_token, user_agent, client_ip, is_blocked, expires_at, created_at
 `
 
 type CreateSessionParams struct {
-	TenantID     uuid.UUID
+	MerchantID   uuid.UUID
 	UID          uuid.UUID
 	UserEmail    string
 	RefreshToken string
@@ -48,7 +48,7 @@ type CreateSessionParams struct {
 
 func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (Session, error) {
 	row := q.db.QueryRow(ctx, createSession,
-		arg.TenantID,
+		arg.MerchantID,
 		arg.UID,
 		arg.UserEmail,
 		arg.RefreshToken,
@@ -61,6 +61,7 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (S
 	err := row.Scan(
 		&i.ID,
 		&i.UID,
+		&i.MerchantID,
 		&i.UserEmail,
 		&i.RefreshToken,
 		&i.UserAgent,
@@ -68,29 +69,29 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (S
 		&i.IsBlocked,
 		&i.ExpiresAt,
 		&i.CreatedAt,
-		&i.TenantID,
 	)
 	return i, err
 }
 
-const getSessionByTenant = `-- name: GetSessionByTenant :one
-SELECT id, uid, user_email, refresh_token, user_agent, client_ip, is_blocked, expires_at, created_at, tenant_id
+const getSessionByMerchant = `-- name: GetSessionByMerchant :one
+SELECT id, uid, merchant_id, user_email, refresh_token, user_agent, client_ip, is_blocked, expires_at, created_at
 FROM "session"
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
 	AND "uid" = $2 LIMIT 1
 `
 
-type GetSessionByTenantParams struct {
-	TenantID uuid.UUID
-	UID      uuid.UUID
+type GetSessionByMerchantParams struct {
+	MerchantID uuid.UUID
+	UID        uuid.UUID
 }
 
-func (q *Queries) GetSessionByTenant(ctx context.Context, arg GetSessionByTenantParams) (Session, error) {
-	row := q.db.QueryRow(ctx, getSessionByTenant, arg.TenantID, arg.UID)
+func (q *Queries) GetSessionByMerchant(ctx context.Context, arg GetSessionByMerchantParams) (Session, error) {
+	row := q.db.QueryRow(ctx, getSessionByMerchant, arg.MerchantID, arg.UID)
 	var i Session
 	err := row.Scan(
 		&i.ID,
 		&i.UID,
+		&i.MerchantID,
 		&i.UserEmail,
 		&i.RefreshToken,
 		&i.UserAgent,
@@ -98,7 +99,6 @@ func (q *Queries) GetSessionByTenant(ctx context.Context, arg GetSessionByTenant
 		&i.IsBlocked,
 		&i.ExpiresAt,
 		&i.CreatedAt,
-		&i.TenantID,
 	)
 	return i, err
 }

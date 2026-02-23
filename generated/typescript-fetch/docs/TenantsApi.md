@@ -1,12 +1,12 @@
-# TenantsApi
+# MerchantsApi
 
 All URIs are relative to *http://localhost:8080/api/v1*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**createBranch**](TenantsApi.md#createbranchoperation) | **POST** /branches | Create branch |
-| [**createSubscription**](TenantsApi.md#createsubscriptionoperation) | **POST** /subscriptions | Create subscription |
-| [**createTenant**](TenantsApi.md#createtenantoperation) | **POST** /tenants | Create tenant |
+| [**createBranch**](MerchantsApi.md#createbranchoperation) | **POST** /branches | Create branch |
+| [**createSubscription**](MerchantsApi.md#createsubscriptionoperation) | **POST** /subscriptions | Create subscription |
+| [**createMerchant**](MerchantsApi.md#createmerchantoperation) | **POST** /merchants | Create merchant |
 
 
 
@@ -21,13 +21,13 @@ Create branch
 ```ts
 import {
   Configuration,
-  TenantsApi,
+  MerchantsApi,
 } from '';
 import type { CreateBranchOperationRequest } from '';
 
 async function example() {
   console.log("🚀 Testing  SDK...");
-  const api = new TenantsApi();
+  const api = new MerchantsApi();
 
   const body = {
     // CreateBranchRequest
@@ -88,13 +88,13 @@ Create subscription
 ```ts
 import {
   Configuration,
-  TenantsApi,
+  MerchantsApi,
 } from '';
 import type { CreateSubscriptionOperationRequest } from '';
 
 async function example() {
   console.log("🚀 Testing  SDK...");
-  const api = new TenantsApi();
+  const api = new MerchantsApi();
 
   const body = {
     // CreateSubscriptionRequest
@@ -144,32 +144,32 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
-## createTenant
+## createMerchant
 
-> CreateTenantResponse createTenant(createTenantRequest)
+> CreateMerchantResponse createMerchant(createMerchantRequest)
 
-Create tenant
+Create merchant
 
 ### Example
 
 ```ts
 import {
   Configuration,
-  TenantsApi,
+  MerchantsApi,
 } from '';
-import type { CreateTenantOperationRequest } from '';
+import type { CreateMerchantOperationRequest } from '';
 
 async function example() {
   console.log("🚀 Testing  SDK...");
-  const api = new TenantsApi();
+  const api = new MerchantsApi();
 
   const body = {
-    // CreateTenantRequest
-    createTenantRequest: ...,
-  } satisfies CreateTenantOperationRequest;
+    // CreateMerchantRequest
+    createMerchantRequest: ...,
+  } satisfies CreateMerchantOperationRequest;
 
   try {
-    const data = await api.createTenant(body);
+    const data = await api.createMerchant(body);
     console.log(data);
   } catch (error) {
     console.error(error);
@@ -185,11 +185,11 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **createTenantRequest** | [CreateTenantRequest](CreateTenantRequest.md) |  | |
+| **createMerchantRequest** | [CreateMerchantRequest](CreateMerchantRequest.md) |  | |
 
 ### Return type
 
-[**CreateTenantResponse**](CreateTenantResponse.md)
+[**CreateMerchantResponse**](CreateMerchantResponse.md)
 
 ### Authorization
 
@@ -204,7 +204,7 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **201** | Tenant created |  -  |
+| **201** | Merchant created |  -  |
 | **409** | API error |  -  |
 | **422** | API error |  -  |
 

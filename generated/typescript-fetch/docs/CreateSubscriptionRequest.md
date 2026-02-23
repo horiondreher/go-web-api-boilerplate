@@ -6,7 +6,7 @@
 
 Name | Type
 ------------ | -------------
-`tenantId` | string
+`merchantId` | string
 `plan` | string
 `status` | string
 `startsAt` | Date
@@ -19,7 +19,7 @@ import type { CreateSubscriptionRequest } from ''
 
 // TODO: Update the object below with actual values
 const example = {
-  "tenantId": null,
+  "merchantId": null,
   "plan": null,
   "status": null,
   "startsAt": null,

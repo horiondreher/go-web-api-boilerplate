@@ -19,8 +19,8 @@ import type {
   CreateBranchResponse,
   CreateSubscriptionRequest,
   CreateSubscriptionResponse,
-  CreateTenantRequest,
-  CreateTenantResponse,
+  CreateMerchantRequest,
+  CreateMerchantResponse,
   ErrorResponse,
 } from '../models/index';
 import {
@@ -32,10 +32,10 @@ import {
     CreateSubscriptionRequestToJSON,
     CreateSubscriptionResponseFromJSON,
     CreateSubscriptionResponseToJSON,
-    CreateTenantRequestFromJSON,
-    CreateTenantRequestToJSON,
-    CreateTenantResponseFromJSON,
-    CreateTenantResponseToJSON,
+    CreateMerchantRequestFromJSON,
+    CreateMerchantRequestToJSON,
+    CreateMerchantResponseFromJSON,
+    CreateMerchantResponseToJSON,
     ErrorResponseFromJSON,
     ErrorResponseToJSON,
 } from '../models/index';
@@ -48,14 +48,14 @@ export interface CreateSubscriptionOperationRequest {
     createSubscriptionRequest: CreateSubscriptionRequest;
 }
 
-export interface CreateTenantOperationRequest {
-    createTenantRequest: CreateTenantRequest;
+export interface CreateMerchantOperationRequest {
+    createMerchantRequest: CreateMerchantRequest;
 }
 
 /**
  * 
  */
-export class TenantsApi extends runtime.BaseAPI {
+export class MerchantsApi extends runtime.BaseAPI {
 
     /**
      * Creates request options for createBranch without sending the request
@@ -152,13 +152,13 @@ export class TenantsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Creates request options for createTenant without sending the request
+     * Creates request options for createMerchant without sending the request
      */
-    async createTenantRequestOpts(requestParameters: CreateTenantOperationRequest): Promise<runtime.RequestOpts> {
-        if (requestParameters['createTenantRequest'] == null) {
+    async createMerchantRequestOpts(requestParameters: CreateMerchantOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['createMerchantRequest'] == null) {
             throw new runtime.RequiredError(
-                'createTenantRequest',
-                'Required parameter "createTenantRequest" was null or undefined when calling createTenant().'
+                'createMerchantRequest',
+                'Required parameter "createMerchantRequest" was null or undefined when calling createMerchant().'
             );
         }
 
@@ -169,32 +169,32 @@ export class TenantsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
 
-        let urlPath = `/tenants`;
+        let urlPath = `/merchants`;
 
         return {
             path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: CreateTenantRequestToJSON(requestParameters['createTenantRequest']),
+            body: CreateMerchantRequestToJSON(requestParameters['createMerchantRequest']),
         };
     }
 
     /**
-     * Create tenant
+     * Create merchant
      */
-    async createTenantRaw(requestParameters: CreateTenantOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateTenantResponse>> {
-        const requestOptions = await this.createTenantRequestOpts(requestParameters);
+    async createMerchantRaw(requestParameters: CreateMerchantOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateMerchantResponse>> {
+        const requestOptions = await this.createMerchantRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => CreateTenantResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => CreateMerchantResponseFromJSON(jsonValue));
     }
 
     /**
-     * Create tenant
+     * Create merchant
      */
-    async createTenant(requestParameters: CreateTenantOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateTenantResponse> {
-        const response = await this.createTenantRaw(requestParameters, initOverrides);
+    async createMerchant(requestParameters: CreateMerchantOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateMerchantResponse> {
+        const response = await this.createMerchantRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

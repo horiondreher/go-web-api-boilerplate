@@ -1,6 +1,6 @@
 -- name: CreateDiscount :one
 INSERT INTO "discount" (
-    "tenant_id",
+    "merchant_id",
     "product_id",
     "code",
     "name",
@@ -19,4 +19,4 @@ VALUES (
     $7,
     $8
 )
-RETURNING "id", "tenant_id", "product_id", "code", "name", "type", "value", "starts_at", "ends_at", "created_at", "modified_at";
+RETURNING "id", "merchant_id", "product_id", "code", "name", "type", "value", "starts_at", "ends_at", "created_at", "modified_at";

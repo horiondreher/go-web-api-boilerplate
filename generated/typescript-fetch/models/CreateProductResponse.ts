@@ -30,7 +30,7 @@ export interface CreateProductResponse {
      * @type {string}
      * @memberof CreateProductResponse
      */
-    tenantId?: string;
+    merchantId?: string;
     /**
      * 
      * @type {string}
@@ -69,7 +69,7 @@ export function CreateProductResponseFromJSONTyped(json: any, ignoreDiscriminato
     return {
         
         'id': json['id'] == null ? undefined : json['id'],
-        'tenantId': json['tenant_id'] == null ? undefined : json['tenant_id'],
+        'merchantId': json['merchant_id'] == null ? undefined : json['merchant_id'],
         'name': json['name'] == null ? undefined : json['name'],
         'sku': json['sku'] == null ? undefined : json['sku'],
         'price': json['price'] == null ? undefined : json['price'],
@@ -88,7 +88,7 @@ export function CreateProductResponseToJSONTyped(value?: CreateProductResponse |
     return {
         
         'id': value['id'],
-        'tenant_id': value['tenantId'],
+        'merchant_id': value['merchantId'],
         'name': value['name'],
         'sku': value['sku'],
         'price': value['price'],

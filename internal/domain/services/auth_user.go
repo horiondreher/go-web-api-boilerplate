@@ -18,14 +18,13 @@ func (service *ServiceManager) CreateUser(ctx context.Context, newUser ports.New
 	}
 
 	args := pgsqlc.CreateUserParams{
-		TenantID:  newUser.TenantID,
-		Role:      pgsqlc.UserRole(newUser.Role),
-		Email:     newUser.Email,
-		Password:  hashedPassword,
-		FullName:  newUser.FullName,
-		IsStaff:   false,
-		IsActive:  true,
-		LastLogin: time.Now(),
+		MerchantID: newUser.MerchantID,
+		Role:       pgsqlc.UserRole(newUser.Role),
+		Email:      newUser.Email,
+		Password:   hashedPassword,
+		FullName:   newUser.FullName,
+		IsActive:   true,
+		LastLogin:  time.Now(),
 	}
 
 	user, err := service.store.CreateUser(ctx, args)
@@ -37,9 +36,9 @@ func (service *ServiceManager) CreateUser(ctx context.Context, newUser ports.New
 }
 
 func (service *ServiceManager) LoginUser(ctx context.Context, loginUser ports.LoginUser) (pgsqlc.User, *domainerr.DomainError) {
-	userRow, err := service.store.GetUserByTenantAndEmail(ctx, pgsqlc.GetUserByTenantAndEmailParams{
-		TenantID: loginUser.TenantID,
-		Email:    loginUser.Email,
+	userRow, err := service.store.GetUserByMerchantAndEmail(ctx, pgsqlc.GetUserByMerchantAndEmailParams{
+		MerchantID: loginUser.MerchantID,
+		Email:      loginUser.Email,
 	})
 	if err != nil {
 		return pgsqlc.User{}, domainerr.MatchPostgresError(err)
@@ -52,13 +51,12 @@ func (service *ServiceManager) LoginUser(ctx context.Context, loginUser ports.Lo
 
 	return pgsqlc.User{
 		ID:         userRow.ID,
-		TenantID:   userRow.TenantID,
+		MerchantID: userRow.MerchantID,
 		Role:       userRow.Role,
 		UID:        userRow.UID,
 		Email:      userRow.Email,
 		Password:   userRow.Password,
 		FullName:   userRow.FullName,
-		IsStaff:    userRow.IsStaff,
 		IsActive:   userRow.IsActive,
 		LastLogin:  userRow.LastLogin,
 		CreatedAt:  userRow.CreatedAt,
@@ -68,7 +66,7 @@ func (service *ServiceManager) LoginUser(ctx context.Context, loginUser ports.Lo
 
 func (service *ServiceManager) CreateUserSession(ctx context.Context, newUserSession ports.NewUserSession) (pgsqlc.Session, *domainerr.DomainError) {
 	session, err := service.store.CreateSession(ctx, pgsqlc.CreateSessionParams{
-		TenantID:     newUserSession.TenantID,
+		MerchantID:   newUserSession.MerchantID,
 		UID:          newUserSession.RefreshTokenID,
 		UserEmail:    newUserSession.Email,
 		RefreshToken: newUserSession.RefreshToken,
@@ -83,10 +81,10 @@ func (service *ServiceManager) CreateUserSession(ctx context.Context, newUserSes
 	return session, nil
 }
 
-func (service *ServiceManager) GetUserSession(ctx context.Context, tenantID uuid.UUID, refreshTokenID uuid.UUID) (pgsqlc.Session, *domainerr.DomainError) {
-	session, err := service.store.GetSessionByTenant(ctx, pgsqlc.GetSessionByTenantParams{
-		TenantID: tenantID,
-		UID:      refreshTokenID,
+func (service *ServiceManager) GetUserSession(ctx context.Context, merchantID uuid.UUID, refreshTokenID uuid.UUID) (pgsqlc.Session, *domainerr.DomainError) {
+	session, err := service.store.GetSessionByMerchant(ctx, pgsqlc.GetSessionByMerchantParams{
+		MerchantID: merchantID,
+		UID:        refreshTokenID,
 	})
 	if err != nil {
 		return pgsqlc.Session{}, domainerr.MatchPostgresError(err)
@@ -95,15 +93,15 @@ func (service *ServiceManager) GetUserSession(ctx context.Context, tenantID uuid
 	return session, nil
 }
 
-func (service *ServiceManager) GetUserByUID(ctx context.Context, tenantID uuid.UUID, userUID string) (pgsqlc.User, *domainerr.DomainError) {
+func (service *ServiceManager) GetUserByUID(ctx context.Context, merchantID uuid.UUID, userUID string) (pgsqlc.User, *domainerr.DomainError) {
 	parsedUID, err := uuid.Parse(userUID)
 	if err != nil {
 		return pgsqlc.User{}, domainerr.NewDomainError(500, domainerr.UnexpectedError, err.Error(), err)
 	}
 
-	userRow, err := service.store.GetUserByTenantAndUID(ctx, pgsqlc.GetUserByTenantAndUIDParams{
-		TenantID: tenantID,
-		UID:      parsedUID,
+	userRow, err := service.store.GetUserByMerchantAndUID(ctx, pgsqlc.GetUserByMerchantAndUIDParams{
+		MerchantID: merchantID,
+		UID:        parsedUID,
 	})
 	if err != nil {
 		return pgsqlc.User{}, domainerr.MatchPostgresError(err)
@@ -111,13 +109,12 @@ func (service *ServiceManager) GetUserByUID(ctx context.Context, tenantID uuid.U
 
 	return pgsqlc.User{
 		ID:         userRow.ID,
-		TenantID:   userRow.TenantID,
+		MerchantID: userRow.MerchantID,
 		Role:       userRow.Role,
 		UID:        userRow.UID,
 		Email:      userRow.Email,
 		Password:   userRow.Password,
 		FullName:   userRow.FullName,
-		IsStaff:    userRow.IsStaff,
 		IsActive:   userRow.IsActive,
 		LastLogin:  userRow.LastLogin,
 		CreatedAt:  userRow.CreatedAt,

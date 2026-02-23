@@ -96,6 +96,49 @@ func (ns NullFulfillmentType) Value() (driver.Value, error) {
 	return string(ns.FulfillmentType), nil
 }
 
+type MerchantType string
+
+const (
+	MerchantTypeBakery     MerchantType = "bakery"
+	MerchantTypePharmacy   MerchantType = "pharmacy"
+	MerchantTypeRestaurant MerchantType = "restaurant"
+)
+
+func (e *MerchantType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = MerchantType(s)
+	case string:
+		*e = MerchantType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for MerchantType: %T", src)
+	}
+	return nil
+}
+
+type NullMerchantType struct {
+	MerchantType MerchantType
+	Valid        bool // Valid is true if MerchantType is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullMerchantType) Scan(value interface{}) error {
+	if value == nil {
+		ns.MerchantType, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.MerchantType.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullMerchantType) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.MerchantType), nil
+}
+
 type OrderStatus string
 
 const (
@@ -229,49 +272,6 @@ func (ns NullSubscriptionStatus) Value() (driver.Value, error) {
 	return string(ns.SubscriptionStatus), nil
 }
 
-type TenantType string
-
-const (
-	TenantTypeBakery     TenantType = "bakery"
-	TenantTypePharmacy   TenantType = "pharmacy"
-	TenantTypeRestaurant TenantType = "restaurant"
-)
-
-func (e *TenantType) Scan(src interface{}) error {
-	switch s := src.(type) {
-	case []byte:
-		*e = TenantType(s)
-	case string:
-		*e = TenantType(s)
-	default:
-		return fmt.Errorf("unsupported scan type for TenantType: %T", src)
-	}
-	return nil
-}
-
-type NullTenantType struct {
-	TenantType TenantType
-	Valid      bool // Valid is true if TenantType is not NULL
-}
-
-// Scan implements the Scanner interface.
-func (ns *NullTenantType) Scan(value interface{}) error {
-	if value == nil {
-		ns.TenantType, ns.Valid = "", false
-		return nil
-	}
-	ns.Valid = true
-	return ns.TenantType.Scan(value)
-}
-
-// Value implements the driver Valuer interface.
-func (ns NullTenantType) Value() (driver.Value, error) {
-	if !ns.Valid {
-		return nil, nil
-	}
-	return string(ns.TenantType), nil
-}
-
 type UserRole string
 
 const (
@@ -316,19 +316,23 @@ func (ns NullUserRole) Value() (driver.Value, error) {
 }
 
 type Branch struct {
-	ID         uuid.UUID
-	TenantID   uuid.UUID
-	Name       string
-	Code       string
-	CreatedAt  time.Time
-	ModifiedAt time.Time
-	DeletedAt  time.Time
+	ID               uuid.UUID
+	MerchantID       uuid.UUID
+	Name             string
+	Code             string
+	Address          string
+	Latitude         float64
+	Longitude        float64
+	DeliveryRadiusKm float64
+	CreatedAt        time.Time
+	ModifiedAt       time.Time
+	DeletedAt        time.Time
 }
 
 type Cart struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
-	UserUid    uuid.UUID
+	MerchantID uuid.UUID
+	SessionID  uuid.UUID
 	IsActive   bool
 	CreatedAt  time.Time
 	ModifiedAt time.Time
@@ -336,7 +340,7 @@ type Cart struct {
 
 type CartItem struct {
 	ID              uuid.UUID
-	TenantID        uuid.UUID
+	MerchantID      uuid.UUID
 	CartID          uuid.UUID
 	ProductID       uuid.UUID
 	Quantity        int32
@@ -351,7 +355,7 @@ type CartItem struct {
 
 type CartItemAddon struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	CartItemID uuid.UUID
 	AddonID    uuid.UUID
 	Quantity   int32
@@ -359,7 +363,7 @@ type CartItemAddon struct {
 
 type Discount struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	ProductID  uuid.UUID
 	Code       string
 	Name       string
@@ -374,7 +378,7 @@ type Discount struct {
 
 type Inventory struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	ProductID  uuid.UUID
 	InStock    int32
 	Reserved   int32
@@ -382,10 +386,25 @@ type Inventory struct {
 	ModifiedAt time.Time
 }
 
+type Merchant struct {
+	ID         uuid.UUID
+	Name       string
+	Slug       string
+	Domain     string
+	Type       MerchantType
+	Logo       string
+	Number     string
+	Address    string
+	Ntn        string
+	CreatedAt  time.Time
+	ModifiedAt time.Time
+	DeletedAt  time.Time
+}
+
 type Order struct {
 	ID                  uuid.UUID
-	TenantID            uuid.UUID
-	UserUid             uuid.UUID
+	MerchantID          uuid.UUID
+	SessionID           uuid.UUID
 	BranchID            uuid.UUID
 	CartID              uuid.UUID
 	Status              OrderStatus
@@ -408,7 +427,7 @@ type Order struct {
 
 type OrderItem struct {
 	ID              uuid.UUID
-	TenantID        uuid.UUID
+	MerchantID      uuid.UUID
 	OrderID         uuid.UUID
 	ProductID       uuid.UUID
 	Quantity        int32
@@ -422,7 +441,7 @@ type OrderItem struct {
 
 type PaymentMethod struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	Type       PaymentMethodType
 	Label      string
 	IsDefault  bool
@@ -433,11 +452,10 @@ type PaymentMethod struct {
 
 type Product struct {
 	ID                   uuid.UUID
-	TenantID             uuid.UUID
+	MerchantID           uuid.UUID
 	Name                 string
 	Sku                  string
-	Price                int64
-	VatPercent           pgtype.Numeric
+	BasePrice            int64
 	IsPreorder           bool
 	MadeToOrder          bool
 	RequiresPrescription bool
@@ -450,7 +468,7 @@ type Product struct {
 
 type ProductAddon struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	ProductID  uuid.UUID
 	Name       string
 	Price      int64
@@ -459,9 +477,21 @@ type ProductAddon struct {
 	DeletedAt  time.Time
 }
 
+type VatRule struct {
+	ID                uuid.UUID
+	MerchantID        uuid.UUID
+	ProductID         pgtype.UUID
+	PaymentMethodType PaymentMethodType
+	VatPercent        pgtype.Numeric
+	CreatedAt         time.Time
+	ModifiedAt        time.Time
+	DeletedAt         time.Time
+}
+
 type Session struct {
 	ID           int64
 	UID          uuid.UUID
+	MerchantID   uuid.UUID
 	UserEmail    string
 	RefreshToken string
 	UserAgent    string
@@ -469,12 +499,11 @@ type Session struct {
 	IsBlocked    bool
 	ExpiresAt    time.Time
 	CreatedAt    time.Time
-	TenantID     uuid.UUID
 }
 
 type Subscription struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	Plan       string
 	Status     SubscriptionStatus
 	StartsAt   time.Time
@@ -484,30 +513,18 @@ type Subscription struct {
 	DeletedAt  time.Time
 }
 
-type Tenant struct {
-	ID         uuid.UUID
-	Name       string
-	Slug       string
-	CreatedAt  time.Time
-	ModifiedAt time.Time
-	Domain     string
-	Type       TenantType
-	DeletedAt  time.Time
-}
-
 type User struct {
 	ID         int64
 	UID        uuid.UUID
+	MerchantID uuid.UUID
 	Email      string
 	Password   string
 	FullName   string
-	IsStaff    bool
+	Role       UserRole
+	BranchID   uuid.UUID
 	IsActive   bool
 	LastLogin  time.Time
 	CreatedAt  time.Time
 	ModifiedAt time.Time
-	TenantID   uuid.UUID
-	Role       UserRole
-	BranchID   uuid.UUID
 	DeletedAt  time.Time
 }

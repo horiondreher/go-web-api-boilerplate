@@ -16,59 +16,59 @@ import { mapValues } from '../runtime';
 /**
  * 
  * @export
- * @interface CreateTenantResponse
+ * @interface CreateMerchantResponse
  */
-export interface CreateTenantResponse {
+export interface CreateMerchantResponse {
     /**
      * 
      * @type {string}
-     * @memberof CreateTenantResponse
+     * @memberof CreateMerchantResponse
      */
     id?: string;
     /**
      * 
      * @type {string}
-     * @memberof CreateTenantResponse
+     * @memberof CreateMerchantResponse
      */
     name?: string;
     /**
      * 
      * @type {string}
-     * @memberof CreateTenantResponse
+     * @memberof CreateMerchantResponse
      */
     slug?: string;
     /**
      * 
      * @type {string}
-     * @memberof CreateTenantResponse
+     * @memberof CreateMerchantResponse
      */
     domain?: string;
     /**
      * 
      * @type {string}
-     * @memberof CreateTenantResponse
+     * @memberof CreateMerchantResponse
      */
     type?: string;
     /**
      * 
      * @type {Date}
-     * @memberof CreateTenantResponse
+     * @memberof CreateMerchantResponse
      */
     createdAt?: Date;
 }
 
 /**
- * Check if a given object implements the CreateTenantResponse interface.
+ * Check if a given object implements the CreateMerchantResponse interface.
  */
-export function instanceOfCreateTenantResponse(value: object): value is CreateTenantResponse {
+export function instanceOfCreateMerchantResponse(value: object): value is CreateMerchantResponse {
     return true;
 }
 
-export function CreateTenantResponseFromJSON(json: any): CreateTenantResponse {
-    return CreateTenantResponseFromJSONTyped(json, false);
+export function CreateMerchantResponseFromJSON(json: any): CreateMerchantResponse {
+    return CreateMerchantResponseFromJSONTyped(json, false);
 }
 
-export function CreateTenantResponseFromJSONTyped(json: any, ignoreDiscriminator: boolean): CreateTenantResponse {
+export function CreateMerchantResponseFromJSONTyped(json: any, ignoreDiscriminator: boolean): CreateMerchantResponse {
     if (json == null) {
         return json;
     }
@@ -83,11 +83,11 @@ export function CreateTenantResponseFromJSONTyped(json: any, ignoreDiscriminator
     };
 }
 
-export function CreateTenantResponseToJSON(json: any): CreateTenantResponse {
-    return CreateTenantResponseToJSONTyped(json, false);
+export function CreateMerchantResponseToJSON(json: any): CreateMerchantResponse {
+    return CreateMerchantResponseToJSONTyped(json, false);
 }
 
-export function CreateTenantResponseToJSONTyped(value?: CreateTenantResponse | null, ignoreDiscriminator: boolean = false): any {
+export function CreateMerchantResponseToJSONTyped(value?: CreateMerchantResponse | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }

@@ -50,7 +50,7 @@ export interface CreateProductRequest {
      */
     isPreorder?: boolean;
     /**
-     * Only allowed for bakery tenants.
+     * Only allowed for bakery merchants.
      * @type {boolean}
      * @memberof CreateProductRequest
      */

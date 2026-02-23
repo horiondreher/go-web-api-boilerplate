@@ -13,21 +13,21 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const countCartItemsByTenantAndCart = `-- name: CountCartItemsByTenantAndCart :one
+const countCartItemsByMerchantAndCart = `-- name: CountCartItemsByMerchantAndCart :one
 SELECT COUNT(*)::INT
 FROM "cart_item"
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
   AND "cart_id" = $2
   AND "deleted_at" IS NULL
 `
 
-type CountCartItemsByTenantAndCartParams struct {
-	TenantID uuid.UUID
-	CartID   uuid.UUID
+type CountCartItemsByMerchantAndCartParams struct {
+	MerchantID uuid.UUID
+	CartID     uuid.UUID
 }
 
-func (q *Queries) CountCartItemsByTenantAndCart(ctx context.Context, arg CountCartItemsByTenantAndCartParams) (int32, error) {
-	row := q.db.QueryRow(ctx, countCartItemsByTenantAndCart, arg.TenantID, arg.CartID)
+func (q *Queries) CountCartItemsByMerchantAndCart(ctx context.Context, arg CountCartItemsByMerchantAndCartParams) (int32, error) {
+	row := q.db.QueryRow(ctx, countCartItemsByMerchantAndCart, arg.MerchantID, arg.CartID)
 	var column_1 int32
 	err := row.Scan(&column_1)
 	return column_1, err
@@ -35,8 +35,9 @@ func (q *Queries) CountCartItemsByTenantAndCart(ctx context.Context, arg CountCa
 
 const createOrder = `-- name: CreateOrder :one
 INSERT INTO "order" (
-    "tenant_id",
-    "user_uid",
+    "merchant_id",
+  "session_id",
+		"branch_id",
     "cart_id",
     "status",
     "fulfillment_type",
@@ -60,14 +61,16 @@ VALUES (
     $9,
     $10,
     $11,
-    $12
+	$12,
+	$13
 )
-RETURNING "id", "tenant_id", "user_uid", "cart_id", "status", "fulfillment_type", "subtotal", "tax", "total", "created_at", "modified_at"
+RETURNING "id", "merchant_id", "session_id", "branch_id", "cart_id", "status", "fulfillment_type", "subtotal", "tax", "total", "created_at", "modified_at"
 `
 
 type CreateOrderParams struct {
-	TenantID            uuid.UUID
-	UserUid             uuid.UUID
+	MerchantID          uuid.UUID
+	SessionID           uuid.UUID
+	BranchID            pgtype.UUID
 	CartID              uuid.UUID
 	Status              OrderStatus
 	FulfillmentType     FulfillmentType
@@ -82,8 +85,9 @@ type CreateOrderParams struct {
 
 type CreateOrderRow struct {
 	ID              uuid.UUID
-	TenantID        uuid.UUID
-	UserUid         uuid.UUID
+	MerchantID      uuid.UUID
+	SessionID       uuid.UUID
+	BranchID        pgtype.UUID
 	CartID          uuid.UUID
 	Status          OrderStatus
 	FulfillmentType FulfillmentType
@@ -96,8 +100,9 @@ type CreateOrderRow struct {
 
 func (q *Queries) CreateOrder(ctx context.Context, arg CreateOrderParams) (CreateOrderRow, error) {
 	row := q.db.QueryRow(ctx, createOrder,
-		arg.TenantID,
-		arg.UserUid,
+		arg.MerchantID,
+		arg.SessionID,
+		arg.BranchID,
 		arg.CartID,
 		arg.Status,
 		arg.FulfillmentType,
@@ -112,8 +117,9 @@ func (q *Queries) CreateOrder(ctx context.Context, arg CreateOrderParams) (Creat
 	var i CreateOrderRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
-		&i.UserUid,
+		&i.MerchantID,
+		&i.SessionID,
+		&i.BranchID,
 		&i.CartID,
 		&i.Status,
 		&i.FulfillmentType,
@@ -128,7 +134,7 @@ func (q *Queries) CreateOrder(ctx context.Context, arg CreateOrderParams) (Creat
 
 const createOrderItem = `-- name: CreateOrderItem :one
 INSERT INTO "order_item" (
-    "tenant_id",
+    "merchant_id",
     "order_id",
     "product_id",
     "quantity",
@@ -149,11 +155,11 @@ VALUES (
     $8,
     $9
 )
-RETURNING "id", "tenant_id", "order_id", "product_id", "quantity", "unit_price", "vat_percent", "line_total", "note", "prescription_ref", "created_at"
+RETURNING "id", "merchant_id", "order_id", "product_id", "quantity", "unit_price", "vat_percent", "line_total", "note", "prescription_ref", "created_at"
 `
 
 type CreateOrderItemParams struct {
-	TenantID        uuid.UUID
+	MerchantID      uuid.UUID
 	OrderID         uuid.UUID
 	ProductID       uuid.UUID
 	Quantity        int32
@@ -166,7 +172,7 @@ type CreateOrderItemParams struct {
 
 func (q *Queries) CreateOrderItem(ctx context.Context, arg CreateOrderItemParams) (OrderItem, error) {
 	row := q.db.QueryRow(ctx, createOrderItem,
-		arg.TenantID,
+		arg.MerchantID,
 		arg.OrderID,
 		arg.ProductID,
 		arg.Quantity,
@@ -179,7 +185,7 @@ func (q *Queries) CreateOrderItem(ctx context.Context, arg CreateOrderItemParams
 	var i OrderItem
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
+		&i.MerchantID,
 		&i.OrderID,
 		&i.ProductID,
 		&i.Quantity,
@@ -193,27 +199,27 @@ func (q *Queries) CreateOrderItem(ctx context.Context, arg CreateOrderItemParams
 	return i, err
 }
 
-const getCartByTenantAndID = `-- name: GetCartByTenantAndID :one
-SELECT "id", "tenant_id", "user_uid", "is_active", "created_at", "modified_at"
+const getCartByMerchantAndID = `-- name: GetCartByMerchantAndID :one
+SELECT "id", "merchant_id", "session_id", "is_active", "created_at", "modified_at"
 FROM "cart"
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
   AND "id" = $2
   AND "is_active" = TRUE
 LIMIT 1
 `
 
-type GetCartByTenantAndIDParams struct {
-	TenantID uuid.UUID
-	ID       uuid.UUID
+type GetCartByMerchantAndIDParams struct {
+	MerchantID uuid.UUID
+	ID         uuid.UUID
 }
 
-func (q *Queries) GetCartByTenantAndID(ctx context.Context, arg GetCartByTenantAndIDParams) (Cart, error) {
-	row := q.db.QueryRow(ctx, getCartByTenantAndID, arg.TenantID, arg.ID)
+func (q *Queries) GetCartByMerchantAndID(ctx context.Context, arg GetCartByMerchantAndIDParams) (Cart, error) {
+	row := q.db.QueryRow(ctx, getCartByMerchantAndID, arg.MerchantID, arg.ID)
 	var i Cart
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
-		&i.UserUid,
+		&i.MerchantID,
+		&i.SessionID,
 		&i.IsActive,
 		&i.CreatedAt,
 		&i.ModifiedAt,
@@ -221,24 +227,24 @@ func (q *Queries) GetCartByTenantAndID(ctx context.Context, arg GetCartByTenantA
 	return i, err
 }
 
-const getOrderByTenantAndID = `-- name: GetOrderByTenantAndID :one
-SELECT "id", "tenant_id", "user_uid", "cart_id", "status", "fulfillment_type", "subtotal", "tax", "total", ("paid_at" IS NOT NULL)::bool AS "is_paid", "created_at", "modified_at"
+const getOrderByMerchantAndID = `-- name: GetOrderByMerchantAndID :one
+SELECT "id", "merchant_id", "session_id", "cart_id", "status", "fulfillment_type", "subtotal", "tax", "total", ("paid_at" IS NOT NULL)::bool AS "is_paid", "created_at", "modified_at"
 FROM "order"
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
   AND "id" = $2
   AND "deleted_at" IS NULL
 LIMIT 1
 `
 
-type GetOrderByTenantAndIDParams struct {
-	TenantID uuid.UUID
-	ID       uuid.UUID
+type GetOrderByMerchantAndIDParams struct {
+	MerchantID uuid.UUID
+	ID         uuid.UUID
 }
 
-type GetOrderByTenantAndIDRow struct {
+type GetOrderByMerchantAndIDRow struct {
 	ID              uuid.UUID
-	TenantID        uuid.UUID
-	UserUid         uuid.UUID
+	MerchantID      uuid.UUID
+	SessionID       uuid.UUID
 	CartID          uuid.UUID
 	Status          OrderStatus
 	FulfillmentType FulfillmentType
@@ -250,13 +256,13 @@ type GetOrderByTenantAndIDRow struct {
 	ModifiedAt      time.Time
 }
 
-func (q *Queries) GetOrderByTenantAndID(ctx context.Context, arg GetOrderByTenantAndIDParams) (GetOrderByTenantAndIDRow, error) {
-	row := q.db.QueryRow(ctx, getOrderByTenantAndID, arg.TenantID, arg.ID)
-	var i GetOrderByTenantAndIDRow
+func (q *Queries) GetOrderByMerchantAndID(ctx context.Context, arg GetOrderByMerchantAndIDParams) (GetOrderByMerchantAndIDRow, error) {
+	row := q.db.QueryRow(ctx, getOrderByMerchantAndID, arg.MerchantID, arg.ID)
+	var i GetOrderByMerchantAndIDRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
-		&i.UserUid,
+		&i.MerchantID,
+		&i.SessionID,
 		&i.CartID,
 		&i.Status,
 		&i.FulfillmentType,
@@ -270,23 +276,23 @@ func (q *Queries) GetOrderByTenantAndID(ctx context.Context, arg GetOrderByTenan
 	return i, err
 }
 
-const listCartItemsByTenantAndCart = `-- name: ListCartItemsByTenantAndCart :many
-SELECT "id", "tenant_id", "cart_id", "product_id", "quantity", "unit_price", "vat_percent", "note", "prescription_ref", "created_at", "modified_at"
+const listCartItemsByMerchantAndCart = `-- name: ListCartItemsByMerchantAndCart :many
+SELECT "id", "merchant_id", "cart_id", "product_id", "quantity", "unit_price", "vat_percent", "note", "prescription_ref", "created_at", "modified_at"
 FROM "cart_item"
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
   AND "cart_id" = $2
   AND "deleted_at" IS NULL
 ORDER BY "created_at" ASC
 `
 
-type ListCartItemsByTenantAndCartParams struct {
-	TenantID uuid.UUID
-	CartID   uuid.UUID
+type ListCartItemsByMerchantAndCartParams struct {
+	MerchantID uuid.UUID
+	CartID     uuid.UUID
 }
 
-type ListCartItemsByTenantAndCartRow struct {
+type ListCartItemsByMerchantAndCartRow struct {
 	ID              uuid.UUID
-	TenantID        uuid.UUID
+	MerchantID      uuid.UUID
 	CartID          uuid.UUID
 	ProductID       uuid.UUID
 	Quantity        int32
@@ -298,18 +304,18 @@ type ListCartItemsByTenantAndCartRow struct {
 	ModifiedAt      time.Time
 }
 
-func (q *Queries) ListCartItemsByTenantAndCart(ctx context.Context, arg ListCartItemsByTenantAndCartParams) ([]ListCartItemsByTenantAndCartRow, error) {
-	rows, err := q.db.Query(ctx, listCartItemsByTenantAndCart, arg.TenantID, arg.CartID)
+func (q *Queries) ListCartItemsByMerchantAndCart(ctx context.Context, arg ListCartItemsByMerchantAndCartParams) ([]ListCartItemsByMerchantAndCartRow, error) {
+	rows, err := q.db.Query(ctx, listCartItemsByMerchantAndCart, arg.MerchantID, arg.CartID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []ListCartItemsByTenantAndCartRow{}
+	items := []ListCartItemsByMerchantAndCartRow{}
 	for rows.Next() {
-		var i ListCartItemsByTenantAndCartRow
+		var i ListCartItemsByMerchantAndCartRow
 		if err := rows.Scan(
 			&i.ID,
-			&i.TenantID,
+			&i.MerchantID,
 			&i.CartID,
 			&i.ProductID,
 			&i.Quantity,
@@ -330,28 +336,28 @@ func (q *Queries) ListCartItemsByTenantAndCart(ctx context.Context, arg ListCart
 	return items, nil
 }
 
-const markOrderPaidByTenant = `-- name: MarkOrderPaidByTenant :one
+const markOrderPaidByMerchant = `-- name: MarkOrderPaidByMerchant :one
 UPDATE "order"
 SET "payment_method_id" = $3,
     "paid_at" = CURRENT_TIMESTAMP,
     "modified_at" = CURRENT_TIMESTAMP
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
   AND "id" = $2
   AND "deleted_at" IS NULL
   AND "paid_at" IS NULL
-RETURNING "id", "tenant_id", "user_uid", "cart_id", "status", "fulfillment_type", "subtotal", "tax", "total", TRUE AS "is_paid", "created_at", "modified_at"
+RETURNING "id", "merchant_id", "session_id", "cart_id", "status", "fulfillment_type", "subtotal", "tax", "total", TRUE AS "is_paid", "created_at", "modified_at"
 `
 
-type MarkOrderPaidByTenantParams struct {
-	TenantID        uuid.UUID
+type MarkOrderPaidByMerchantParams struct {
+	MerchantID      uuid.UUID
 	ID              uuid.UUID
 	PaymentMethodID uuid.UUID
 }
 
-type MarkOrderPaidByTenantRow struct {
+type MarkOrderPaidByMerchantRow struct {
 	ID              uuid.UUID
-	TenantID        uuid.UUID
-	UserUid         uuid.UUID
+	MerchantID      uuid.UUID
+	SessionID       uuid.UUID
 	CartID          uuid.UUID
 	Status          OrderStatus
 	FulfillmentType FulfillmentType
@@ -363,13 +369,13 @@ type MarkOrderPaidByTenantRow struct {
 	ModifiedAt      time.Time
 }
 
-func (q *Queries) MarkOrderPaidByTenant(ctx context.Context, arg MarkOrderPaidByTenantParams) (MarkOrderPaidByTenantRow, error) {
-	row := q.db.QueryRow(ctx, markOrderPaidByTenant, arg.TenantID, arg.ID, arg.PaymentMethodID)
-	var i MarkOrderPaidByTenantRow
+func (q *Queries) MarkOrderPaidByMerchant(ctx context.Context, arg MarkOrderPaidByMerchantParams) (MarkOrderPaidByMerchantRow, error) {
+	row := q.db.QueryRow(ctx, markOrderPaidByMerchant, arg.MerchantID, arg.ID, arg.PaymentMethodID)
+	var i MarkOrderPaidByMerchantRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
-		&i.UserUid,
+		&i.MerchantID,
+		&i.SessionID,
 		&i.CartID,
 		&i.Status,
 		&i.FulfillmentType,
@@ -387,44 +393,44 @@ const setCartInactive = `-- name: SetCartInactive :exec
 UPDATE "cart"
 SET "is_active" = FALSE,
     "modified_at" = CURRENT_TIMESTAMP
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
   AND "id" = $2
 `
 
 type SetCartInactiveParams struct {
-	TenantID uuid.UUID
-	ID       uuid.UUID
+	MerchantID uuid.UUID
+	ID         uuid.UUID
 }
 
 func (q *Queries) SetCartInactive(ctx context.Context, arg SetCartInactiveParams) error {
-	_, err := q.db.Exec(ctx, setCartInactive, arg.TenantID, arg.ID)
+	_, err := q.db.Exec(ctx, setCartInactive, arg.MerchantID, arg.ID)
 	return err
 }
 
-const updateOrderStatusByTenant = `-- name: UpdateOrderStatusByTenant :one
+const updateOrderStatusByMerchant = `-- name: UpdateOrderStatusByMerchant :one
 UPDATE "order"
 SET "status" = $3,
     "cancelled_at" = CASE WHEN $4::BOOL THEN CURRENT_TIMESTAMP ELSE "cancelled_at" END,
     "refunded_at" = CASE WHEN $5::BOOL THEN CURRENT_TIMESTAMP ELSE "refunded_at" END,
     "modified_at" = CURRENT_TIMESTAMP
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
   AND "id" = $2
   AND "deleted_at" IS NULL
-RETURNING "id", "tenant_id", "user_uid", "cart_id", "status", "fulfillment_type", "subtotal", "tax", "total", ("paid_at" IS NOT NULL)::bool AS "is_paid", "created_at", "modified_at"
+RETURNING "id", "merchant_id", "session_id", "cart_id", "status", "fulfillment_type", "subtotal", "tax", "total", ("paid_at" IS NOT NULL)::bool AS "is_paid", "created_at", "modified_at"
 `
 
-type UpdateOrderStatusByTenantParams struct {
-	TenantID uuid.UUID
-	ID       uuid.UUID
-	Status   OrderStatus
-	Column4  bool
-	Column5  bool
+type UpdateOrderStatusByMerchantParams struct {
+	MerchantID uuid.UUID
+	ID         uuid.UUID
+	Status     OrderStatus
+	Column4    bool
+	Column5    bool
 }
 
-type UpdateOrderStatusByTenantRow struct {
+type UpdateOrderStatusByMerchantRow struct {
 	ID              uuid.UUID
-	TenantID        uuid.UUID
-	UserUid         uuid.UUID
+	MerchantID      uuid.UUID
+	SessionID       uuid.UUID
 	CartID          uuid.UUID
 	Status          OrderStatus
 	FulfillmentType FulfillmentType
@@ -436,19 +442,19 @@ type UpdateOrderStatusByTenantRow struct {
 	ModifiedAt      time.Time
 }
 
-func (q *Queries) UpdateOrderStatusByTenant(ctx context.Context, arg UpdateOrderStatusByTenantParams) (UpdateOrderStatusByTenantRow, error) {
-	row := q.db.QueryRow(ctx, updateOrderStatusByTenant,
-		arg.TenantID,
+func (q *Queries) UpdateOrderStatusByMerchant(ctx context.Context, arg UpdateOrderStatusByMerchantParams) (UpdateOrderStatusByMerchantRow, error) {
+	row := q.db.QueryRow(ctx, updateOrderStatusByMerchant,
+		arg.MerchantID,
 		arg.ID,
 		arg.Status,
 		arg.Column4,
 		arg.Column5,
 	)
-	var i UpdateOrderStatusByTenantRow
+	var i UpdateOrderStatusByMerchantRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
-		&i.UserUid,
+		&i.MerchantID,
+		&i.SessionID,
 		&i.CartID,
 		&i.Status,
 		&i.FulfillmentType,

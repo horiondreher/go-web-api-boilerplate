@@ -1,5 +1,5 @@
 
-# CreateTenantRequest
+# CreateMerchantRequest
 
 
 ## Properties
@@ -14,7 +14,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CreateTenantRequest } from ''
+import type { CreateMerchantRequest } from ''
 
 // TODO: Update the object below with actual values
 const example = {
@@ -22,7 +22,7 @@ const example = {
   "slug": null,
   "domain": null,
   "type": null,
-} satisfies CreateTenantRequest
+} satisfies CreateMerchantRequest
 
 console.log(example)
 
@@ -31,7 +31,7 @@ const exampleJSON: string = JSON.stringify(example)
 console.log(exampleJSON)
 
 // Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as CreateTenantRequest
+const exampleParsed = JSON.parse(exampleJSON) as CreateMerchantRequest
 console.log(exampleParsed)
 ```
 

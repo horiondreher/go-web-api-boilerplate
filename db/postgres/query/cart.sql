@@ -1,15 +1,15 @@
--- name: GetActiveCartByTenantAndUser :one
-SELECT "id", "tenant_id", "user_uid", "is_active", "created_at", "modified_at"
+-- name: GetActiveCartByMerchantAndSession :one
+SELECT "id", "merchant_id", "session_id", "is_active", "created_at", "modified_at"
 FROM "cart"
-WHERE "tenant_id" = $1
-  AND "user_uid" = $2
+WHERE "merchant_id" = $1
+    AND "session_id" = $2
   AND "is_active" = TRUE
 LIMIT 1;
 
 -- name: CreateCart :one
 INSERT INTO "cart" (
-    "tenant_id",
-    "user_uid",
+    "merchant_id",
+    "session_id",
     "is_active"
 )
 VALUES (
@@ -17,11 +17,11 @@ VALUES (
     $2,
     TRUE
 )
-RETURNING "id", "tenant_id", "user_uid", "is_active", "created_at", "modified_at";
+RETURNING "id", "merchant_id", "session_id", "is_active", "created_at", "modified_at";
 
 -- name: CreateCartItem :one
 INSERT INTO "cart_item" (
-    "tenant_id",
+    "merchant_id",
     "cart_id",
     "product_id",
     "quantity",
@@ -40,4 +40,4 @@ VALUES (
     $7,
     $8
 )
-RETURNING "id", "tenant_id", "cart_id", "product_id", "quantity", "unit_price", "vat_percent", "note", "prescription_ref", "created_at", "modified_at";
+RETURNING "id", "merchant_id", "cart_id", "product_id", "quantity", "unit_price", "vat_percent", "note", "prescription_ref", "created_at", "modified_at";

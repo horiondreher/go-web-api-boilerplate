@@ -30,7 +30,7 @@ export interface OrderResponse {
      * @type {string}
      * @memberof OrderResponse
      */
-    tenantId?: string;
+    merchantId?: string;
     /**
      * 
      * @type {string}
@@ -111,7 +111,7 @@ export function OrderResponseFromJSONTyped(json: any, ignoreDiscriminator: boole
     return {
         
         'id': json['id'] == null ? undefined : json['id'],
-        'tenantId': json['tenant_id'] == null ? undefined : json['tenant_id'],
+        'merchantId': json['merchant_id'] == null ? undefined : json['merchant_id'],
         'cartId': json['cart_id'] == null ? undefined : json['cart_id'],
         'status': json['status'] == null ? undefined : json['status'],
         'fulfillmentType': json['fulfillment_type'] == null ? undefined : json['fulfillment_type'],
@@ -133,7 +133,7 @@ export function OrderResponseToJSONTyped(value?: OrderResponse | null, ignoreDis
     return {
         
         'id': value['id'],
-        'tenant_id': value['tenantId'],
+        'merchant_id': value['merchantId'],
         'cart_id': value['cartId'],
         'status': value['status'],
         'fulfillment_type': value['fulfillmentType'],

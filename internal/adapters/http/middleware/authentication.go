@@ -17,9 +17,9 @@ const (
 	bearerAuth = "bearer"
 )
 
-func Authentication(tokenMaker *token.PasetoMaker) func(next http.Handler) http.Handler {
+func Authentication(tokenMaker *token.JWTMaker) func(next http.Handler) http.Handler {
 	if tokenMaker == nil {
-		fmt.Println("PasetoMaker is not initialized")
+		fmt.Println("JWTMaker is not initialized")
 	}
 
 	return func(next http.Handler) http.Handler {
@@ -59,7 +59,6 @@ func Authentication(tokenMaker *token.PasetoMaker) func(next http.Handler) http.
 			}
 
 			accessToken := fields[1]
-			fmt.Println(accessToken)
 			payload, err := tokenMaker.VerifyToken(accessToken)
 			if err != nil {
 				log.Info().Str("id", requestID).Str("error message", err.Error()).Msg("request error")
@@ -67,8 +66,8 @@ func Authentication(tokenMaker *token.PasetoMaker) func(next http.Handler) http.
 				return
 			}
 
-			if payload.TenantID.String() == "00000000-0000-0000-0000-000000000000" || payload.TenantSlug == "" {
-				invalidClaimErr := domainerr.NewDomainError(http.StatusUnauthorized, domainerr.UnauthorizedError, "invalid tenant claims", errors.New("invalid tenant claims"))
+			if payload.MerchantID.String() == "00000000-0000-0000-0000-000000000000" || payload.MerchantSlug == "" {
+				invalidClaimErr := domainerr.NewDomainError(http.StatusUnauthorized, domainerr.UnauthorizedError, "invalid merchant claims", errors.New("invalid merchant claims"))
 				log.Info().Str("id", requestID).Str("error message", invalidClaimErr.Error()).Msg("request error")
 				_ = httputils.Encode(w, r, http.StatusUnauthorized, invalidClaimErr.HTTPErrorBody)
 				return

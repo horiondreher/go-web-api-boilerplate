@@ -127,15 +127,15 @@ func TestLoginUser(t *testing.T) {
 		password:  utils.RandomString(6),
 	}
 
-	tenantCtx, tenantErr := testUserService.ResolveTenantContext(context.Background(), "default.localhost")
-	require.Nil(t, tenantErr)
+	merchantCtx, merchantErr := testUserService.ResolveMerchantContext(context.Background(), "default.localhost")
+	require.Nil(t, merchantErr)
 
 	_, err := testUserService.CreateUser(context.Background(), ports.NewUser{
-		TenantID: tenantCtx.TenantID,
-		Role:     "employee",
-		FullName: user.full_name,
-		Email:    user.email,
-		Password: user.password,
+		MerchantID: merchantCtx.MerchantID,
+		Role:       "employee",
+		FullName:   user.full_name,
+		Email:      user.email,
+		Password:   user.password,
 	})
 
 	require.Nil(t, err)

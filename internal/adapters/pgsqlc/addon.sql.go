@@ -14,7 +14,7 @@ import (
 
 const createProductAddon = `-- name: CreateProductAddon :one
 INSERT INTO "product_addon" (
-    "tenant_id",
+    "merchant_id",
     "product_id",
     "name",
     "price"
@@ -25,19 +25,19 @@ VALUES (
     $3,
     $4
 )
-RETURNING "id", "tenant_id", "product_id", "name", "price", "created_at", "modified_at"
+RETURNING "id", "merchant_id", "product_id", "name", "price", "created_at", "modified_at"
 `
 
 type CreateProductAddonParams struct {
-	TenantID  uuid.UUID
-	ProductID uuid.UUID
-	Name      string
-	Price     int64
+	MerchantID uuid.UUID
+	ProductID  uuid.UUID
+	Name       string
+	Price      int64
 }
 
 type CreateProductAddonRow struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	ProductID  uuid.UUID
 	Name       string
 	Price      int64
@@ -47,7 +47,7 @@ type CreateProductAddonRow struct {
 
 func (q *Queries) CreateProductAddon(ctx context.Context, arg CreateProductAddonParams) (CreateProductAddonRow, error) {
 	row := q.db.QueryRow(ctx, createProductAddon,
-		arg.TenantID,
+		arg.MerchantID,
 		arg.ProductID,
 		arg.Name,
 		arg.Price,
@@ -55,7 +55,7 @@ func (q *Queries) CreateProductAddon(ctx context.Context, arg CreateProductAddon
 	var i CreateProductAddonRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
+		&i.MerchantID,
 		&i.ProductID,
 		&i.Name,
 		&i.Price,

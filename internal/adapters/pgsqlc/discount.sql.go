@@ -15,7 +15,7 @@ import (
 
 const createDiscount = `-- name: CreateDiscount :one
 INSERT INTO "discount" (
-    "tenant_id",
+    "merchant_id",
     "product_id",
     "code",
     "name",
@@ -34,23 +34,23 @@ VALUES (
     $7,
     $8
 )
-RETURNING "id", "tenant_id", "product_id", "code", "name", "type", "value", "starts_at", "ends_at", "created_at", "modified_at"
+RETURNING "id", "merchant_id", "product_id", "code", "name", "type", "value", "starts_at", "ends_at", "created_at", "modified_at"
 `
 
 type CreateDiscountParams struct {
-	TenantID  uuid.UUID
-	ProductID uuid.UUID
-	Code      string
-	Name      string
-	Type      DiscountType
-	Value     pgtype.Numeric
-	StartsAt  time.Time
-	EndsAt    time.Time
+	MerchantID uuid.UUID
+	ProductID  uuid.UUID
+	Code       string
+	Name       string
+	Type       DiscountType
+	Value      pgtype.Numeric
+	StartsAt   time.Time
+	EndsAt     time.Time
 }
 
 type CreateDiscountRow struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	ProductID  uuid.UUID
 	Code       string
 	Name       string
@@ -64,7 +64,7 @@ type CreateDiscountRow struct {
 
 func (q *Queries) CreateDiscount(ctx context.Context, arg CreateDiscountParams) (CreateDiscountRow, error) {
 	row := q.db.QueryRow(ctx, createDiscount,
-		arg.TenantID,
+		arg.MerchantID,
 		arg.ProductID,
 		arg.Code,
 		arg.Name,
@@ -76,7 +76,7 @@ func (q *Queries) CreateDiscount(ctx context.Context, arg CreateDiscountParams) 
 	var i CreateDiscountRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
+		&i.MerchantID,
 		&i.ProductID,
 		&i.Code,
 		&i.Name,

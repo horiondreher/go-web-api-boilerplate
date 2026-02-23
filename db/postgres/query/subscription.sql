@@ -1,6 +1,6 @@
 -- name: CreateSubscription :one
 INSERT INTO "subscription" (
-    "tenant_id",
+    "merchant_id",
     "plan",
     "status",
     "starts_at",
@@ -13,4 +13,4 @@ VALUES (
     $4,
     $5
 )
-RETURNING "id", "tenant_id", "plan", "status", "starts_at", "ends_at", "created_at", "modified_at";
+RETURNING "id", "merchant_id", "plan", "status", "starts_at", "ends_at", "created_at", "modified_at";

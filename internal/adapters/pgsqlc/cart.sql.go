@@ -15,8 +15,8 @@ import (
 
 const createCart = `-- name: CreateCart :one
 INSERT INTO "cart" (
-    "tenant_id",
-    "user_uid",
+    "merchant_id",
+    "session_id",
     "is_active"
 )
 VALUES (
@@ -24,21 +24,21 @@ VALUES (
     $2,
     TRUE
 )
-RETURNING "id", "tenant_id", "user_uid", "is_active", "created_at", "modified_at"
+RETURNING "id", "merchant_id", "session_id", "is_active", "created_at", "modified_at"
 `
 
 type CreateCartParams struct {
-	TenantID uuid.UUID
-	UserUid  uuid.UUID
+	MerchantID uuid.UUID
+	SessionID  uuid.UUID
 }
 
 func (q *Queries) CreateCart(ctx context.Context, arg CreateCartParams) (Cart, error) {
-	row := q.db.QueryRow(ctx, createCart, arg.TenantID, arg.UserUid)
+	row := q.db.QueryRow(ctx, createCart, arg.MerchantID, arg.SessionID)
 	var i Cart
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
-		&i.UserUid,
+		&i.MerchantID,
+		&i.SessionID,
 		&i.IsActive,
 		&i.CreatedAt,
 		&i.ModifiedAt,
@@ -48,7 +48,7 @@ func (q *Queries) CreateCart(ctx context.Context, arg CreateCartParams) (Cart, e
 
 const createCartItem = `-- name: CreateCartItem :one
 INSERT INTO "cart_item" (
-    "tenant_id",
+    "merchant_id",
     "cart_id",
     "product_id",
     "quantity",
@@ -67,11 +67,11 @@ VALUES (
     $7,
     $8
 )
-RETURNING "id", "tenant_id", "cart_id", "product_id", "quantity", "unit_price", "vat_percent", "note", "prescription_ref", "created_at", "modified_at"
+RETURNING "id", "merchant_id", "cart_id", "product_id", "quantity", "unit_price", "vat_percent", "note", "prescription_ref", "created_at", "modified_at"
 `
 
 type CreateCartItemParams struct {
-	TenantID        uuid.UUID
+	MerchantID      uuid.UUID
 	CartID          uuid.UUID
 	ProductID       uuid.UUID
 	Quantity        int32
@@ -83,7 +83,7 @@ type CreateCartItemParams struct {
 
 type CreateCartItemRow struct {
 	ID              uuid.UUID
-	TenantID        uuid.UUID
+	MerchantID      uuid.UUID
 	CartID          uuid.UUID
 	ProductID       uuid.UUID
 	Quantity        int32
@@ -97,7 +97,7 @@ type CreateCartItemRow struct {
 
 func (q *Queries) CreateCartItem(ctx context.Context, arg CreateCartItemParams) (CreateCartItemRow, error) {
 	row := q.db.QueryRow(ctx, createCartItem,
-		arg.TenantID,
+		arg.MerchantID,
 		arg.CartID,
 		arg.ProductID,
 		arg.Quantity,
@@ -109,7 +109,7 @@ func (q *Queries) CreateCartItem(ctx context.Context, arg CreateCartItemParams) 
 	var i CreateCartItemRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
+		&i.MerchantID,
 		&i.CartID,
 		&i.ProductID,
 		&i.Quantity,
@@ -123,27 +123,27 @@ func (q *Queries) CreateCartItem(ctx context.Context, arg CreateCartItemParams) 
 	return i, err
 }
 
-const getActiveCartByTenantAndUser = `-- name: GetActiveCartByTenantAndUser :one
-SELECT "id", "tenant_id", "user_uid", "is_active", "created_at", "modified_at"
+const getActiveCartByMerchantAndSession = `-- name: GetActiveCartByMerchantAndSession :one
+SELECT "id", "merchant_id", "session_id", "is_active", "created_at", "modified_at"
 FROM "cart"
-WHERE "tenant_id" = $1
-  AND "user_uid" = $2
+WHERE "merchant_id" = $1
+    AND "session_id" = $2
   AND "is_active" = TRUE
 LIMIT 1
 `
 
-type GetActiveCartByTenantAndUserParams struct {
-	TenantID uuid.UUID
-	UserUid  uuid.UUID
+type GetActiveCartByMerchantAndSessionParams struct {
+	MerchantID uuid.UUID
+	SessionID  uuid.UUID
 }
 
-func (q *Queries) GetActiveCartByTenantAndUser(ctx context.Context, arg GetActiveCartByTenantAndUserParams) (Cart, error) {
-	row := q.db.QueryRow(ctx, getActiveCartByTenantAndUser, arg.TenantID, arg.UserUid)
+func (q *Queries) GetActiveCartByMerchantAndSession(ctx context.Context, arg GetActiveCartByMerchantAndSessionParams) (Cart, error) {
+	row := q.db.QueryRow(ctx, getActiveCartByMerchantAndSession, arg.MerchantID, arg.SessionID)
 	var i Cart
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
-		&i.UserUid,
+		&i.MerchantID,
+		&i.SessionID,
 		&i.IsActive,
 		&i.CreatedAt,
 		&i.ModifiedAt,

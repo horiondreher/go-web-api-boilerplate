@@ -24,7 +24,7 @@ export interface CreateBranchRequest {
      * @type {string}
      * @memberof CreateBranchRequest
      */
-    tenantId: string;
+    merchantId: string;
     /**
      * 
      * @type {string}
@@ -43,7 +43,7 @@ export interface CreateBranchRequest {
  * Check if a given object implements the CreateBranchRequest interface.
  */
 export function instanceOfCreateBranchRequest(value: object): value is CreateBranchRequest {
-    if (!('tenantId' in value) || value['tenantId'] === undefined) return false;
+    if (!('merchantId' in value) || value['merchantId'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
     if (!('code' in value) || value['code'] === undefined) return false;
     return true;
@@ -59,7 +59,7 @@ export function CreateBranchRequestFromJSONTyped(json: any, ignoreDiscriminator:
     }
     return {
         
-        'tenantId': json['tenant_id'],
+        'merchantId': json['merchant_id'],
         'name': json['name'],
         'code': json['code'],
     };
@@ -76,7 +76,7 @@ export function CreateBranchRequestToJSONTyped(value?: CreateBranchRequest | nul
 
     return {
         
-        'tenant_id': value['tenantId'],
+        'merchant_id': value['merchantId'],
         'name': value['name'],
         'code': value['code'],
     };

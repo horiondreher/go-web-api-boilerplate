@@ -17,6 +17,7 @@ type Handlers struct {
 	CreateProductAddon        HandlerFunc
 	UpsertInventoryForProduct HandlerFunc
 	CreateCartItem            HandlerFunc
+	ListDeliveryAreas         HandlerFunc
 	CreateOrder               HandlerFunc
 	UpdateOrderStatus         HandlerFunc
 	CreatePaymentMethod       HandlerFunc
@@ -29,10 +30,14 @@ func RegisterRoutes(router chi.Router, wrap WrapFunc, handlers Handlers) {
 	router.Post("/products/{id}/discounts", wrap(handlers.CreateDiscount))
 	router.Post("/products/{id}/addons", wrap(handlers.CreateProductAddon))
 	router.Put("/inventory/{id}", wrap(handlers.UpsertInventoryForProduct))
-	router.Post("/cart/items", wrap(handlers.CreateCartItem))
-	router.Post("/orders", wrap(handlers.CreateOrder))
 	router.Patch("/orders/{id}/status", wrap(handlers.UpdateOrderStatus))
 	router.Post("/payment-methods", wrap(handlers.CreatePaymentMethod))
 	router.Get("/payment-methods", wrap(handlers.ListPaymentMethods))
 	router.Post("/orders/{id}/pay", wrap(handlers.PayOrder))
+}
+
+func RegisterPublicRoutes(router chi.Router, wrap WrapFunc, handlers Handlers) {
+	router.Post("/cart/items", wrap(handlers.CreateCartItem))
+	router.Get("/delivery-areas", wrap(handlers.ListDeliveryAreas))
+	router.Post("/orders", wrap(handlers.CreateOrder))
 }

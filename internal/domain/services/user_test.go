@@ -13,39 +13,38 @@ import (
 
 type fakeQuerierForCreateProduct struct {
 	pgsqlc.Querier
-	tenantType         pgsqlc.TenantType
+	merchantType       pgsqlc.MerchantType
 	createProductCalls int
 }
 
-func (fake *fakeQuerierForCreateProduct) GetTenantByID(ctx context.Context, id uuid.UUID) (pgsqlc.GetTenantByIDRow, error) {
-	return pgsqlc.GetTenantByIDRow{
+func (fake *fakeQuerierForCreateProduct) GetMerchantByID(ctx context.Context, id uuid.UUID) (pgsqlc.GetMerchantByIDRow, error) {
+	return pgsqlc.GetMerchantByIDRow{
 		ID:   id,
-		Type: fake.tenantType,
+		Type: fake.merchantType,
 	}, nil
 }
 
 func (fake *fakeQuerierForCreateProduct) CreateProduct(ctx context.Context, arg pgsqlc.CreateProductParams) (pgsqlc.CreateProductRow, error) {
 	fake.createProductCalls++
 	return pgsqlc.CreateProductRow{
-		ID:       uuid.New(),
-		TenantID: arg.TenantID,
-		Name:     arg.Name,
-		Sku:      arg.Sku,
-		Price:    arg.Price,
+		ID:         uuid.New(),
+		MerchantID: arg.MerchantID,
+		Name:       arg.Name,
+		Sku:        arg.Sku,
+		BasePrice:  arg.BasePrice,
 	}, nil
 }
 
 func Test_ServiceManager_CreateProduct_MadeToOrderRule(t *testing.T) {
-	t.Run("rejects made_to_order for non-bakery tenant", func(t *testing.T) {
-		store := &fakeQuerierForCreateProduct{tenantType: pgsqlc.TenantTypeRestaurant}
+	t.Run("rejects made_to_order for non-bakery merchant", func(t *testing.T) {
+		store := &fakeQuerierForCreateProduct{merchantType: pgsqlc.MerchantTypeRestaurant}
 		service := NewServiceManager(store)
 
 		_, err := service.CreateProduct(context.Background(), ports.NewProduct{
-			TenantID:    uuid.New(),
+			MerchantID:  uuid.New(),
 			Name:        "Chicken Karahi",
 			Sku:         "RST-KARAHI-001",
-			Price:       1599,
-			VATPercent:  5,
+			BasePrice:   1599,
 			MadeToOrder: true,
 		})
 
@@ -54,16 +53,15 @@ func Test_ServiceManager_CreateProduct_MadeToOrderRule(t *testing.T) {
 		require.Equal(t, 0, store.createProductCalls)
 	})
 
-	t.Run("allows made_to_order for bakery tenant", func(t *testing.T) {
-		store := &fakeQuerierForCreateProduct{tenantType: pgsqlc.TenantTypeBakery}
+	t.Run("allows made_to_order for bakery merchant", func(t *testing.T) {
+		store := &fakeQuerierForCreateProduct{merchantType: pgsqlc.MerchantTypeBakery}
 		service := NewServiceManager(store)
 
 		product, err := service.CreateProduct(context.Background(), ports.NewProduct{
-			TenantID:    uuid.New(),
+			MerchantID:  uuid.New(),
 			Name:        "Chocolate Fudge Cake",
 			Sku:         "BK-CAKE-001",
-			Price:       1299,
-			VATPercent:  15,
+			BasePrice:   1299,
 			MadeToOrder: true,
 		})
 

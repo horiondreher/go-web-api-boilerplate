@@ -38,16 +38,16 @@ func setupValidator() {
 }
 
 type HTTPAdapter struct {
-	userService ports.UserService
+	userService ports.ApplicationService
 
 	config *utils.Config
 	router *chi.Mux
 	server *http.Server
 
-	tokenMaker *token.PasetoMaker
+	tokenMaker *token.JWTMaker
 }
 
-func NewHTTPAdapter(userService ports.UserService) (*HTTPAdapter, error) {
+func NewHTTPAdapter(userService ports.ApplicationService) (*HTTPAdapter, error) {
 	httpAdapter := &HTTPAdapter{
 		userService: userService,
 		config:      utils.GetConfig(),
@@ -105,29 +105,39 @@ func (adapter *HTTPAdapter) setupRouter() {
 		return adapter.handlerWrapper(HandlerWrapper(handler))
 	}
 
-	v1admin.RegisterRoutes(v1Router, adminWrap, v1admin.Handlers{
-		CreateTenant:       adapter.createTenant,
+	adminRouter := chi.NewRouter()
+	v1admin.RegisterRoutes(adminRouter, adminWrap, v1admin.Handlers{
+		CreateMerchant:     adapter.createMerchant,
 		CreateBranch:       adapter.createBranch,
+		CreateDeliveryArea: adapter.createDeliveryArea,
+		CreateVATRule:      adapter.createVATRule,
 		CreateSubscription: adapter.createSubscription,
 	})
+	v1Router.Mount("/admin", adminRouter)
 
-	v1Router.Group(func(r chi.Router) {
+	ownerRouter := chi.NewRouter()
+	v1owner.RegisterPublicRoutes(ownerRouter, ownerWrap, v1owner.Handlers{
+		CreateCartItem:    adapter.createCartItem,
+		ListDeliveryAreas: adapter.listDeliveryAreas,
+		CreateOrder:       adapter.createOrder,
+	})
+
+	ownerRouter.Group(func(r chi.Router) {
 		r.Use(middleware.Authentication(adapter.tokenMaker))
-		r.Use(adapter.tenantClaimsGuard)
+		r.Use(adapter.merchantClaimsGuard)
 
 		v1owner.RegisterRoutes(r, ownerWrap, v1owner.Handlers{
 			CreateProduct:             adapter.createProduct,
 			CreateDiscount:            adapter.createDiscount,
 			CreateProductAddon:        adapter.createProductAddon,
 			UpsertInventoryForProduct: adapter.upsertInventoryForProduct,
-			CreateCartItem:            adapter.createCartItem,
-			CreateOrder:               adapter.createOrder,
 			UpdateOrderStatus:         adapter.updateOrderStatus,
 			CreatePaymentMethod:       adapter.createPaymentMethod,
 			ListPaymentMethods:        adapter.listPaymentMethods,
 			PayOrder:                  adapter.payOrder,
 		})
 	})
+	v1Router.Mount("/owner", ownerRouter)
 
 	v1Router.Post("/users", adapter.handlerWrapper(adapter.createUser))
 	v1Router.Post("/login", adapter.handlerWrapper(adapter.loginUser))
@@ -175,7 +185,7 @@ func (adapter *HTTPAdapter) printRoutes(method string, route string, handler htt
 }
 
 func (adapter *HTTPAdapter) setupTokenMaker() error {
-	tokenMaker, err := token.NewPasetoMaker(adapter.config.TokenSymmetricKey)
+	tokenMaker, err := token.NewJWTMaker(adapter.config.TokenSymmetricKey)
 	if err != nil {
 		return err
 	}

@@ -12,13 +12,17 @@ type HandlerFunc func(w http.ResponseWriter, r *http.Request) *domainerr.DomainE
 type WrapFunc func(handlerFn HandlerFunc) http.HandlerFunc
 
 type Handlers struct {
-	CreateTenant       HandlerFunc
+	CreateMerchant     HandlerFunc
 	CreateBranch       HandlerFunc
+	CreateDeliveryArea HandlerFunc
+	CreateVATRule      HandlerFunc
 	CreateSubscription HandlerFunc
 }
 
 func RegisterRoutes(router chi.Router, wrap WrapFunc, handlers Handlers) {
-	router.Post("/tenants", wrap(handlers.CreateTenant))
+	router.Post("/merchants", wrap(handlers.CreateMerchant))
 	router.Post("/branches", wrap(handlers.CreateBranch))
+	router.Post("/branches/{id}/delivery-areas", wrap(handlers.CreateDeliveryArea))
+	router.Post("/vat-rules", wrap(handlers.CreateVATRule))
 	router.Post("/subscriptions", wrap(handlers.CreateSubscription))
 }

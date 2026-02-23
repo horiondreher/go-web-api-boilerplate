@@ -7,7 +7,7 @@
 Name | Type
 ------------ | -------------
 `id` | string
-`tenantId` | string
+`merchantId` | string
 `name` | string
 `sku` | string
 `price` | number
@@ -20,7 +20,7 @@ import type { CreateProductResponse } from ''
 // TODO: Update the object below with actual values
 const example = {
   "id": null,
-  "tenantId": null,
+  "merchantId": null,
   "name": null,
   "sku": null,
   "price": null,

@@ -30,7 +30,7 @@ export interface UpsertInventoryResponse {
      * @type {string}
      * @memberof UpsertInventoryResponse
      */
-    tenantId?: string;
+    merchantId?: string;
     /**
      * 
      * @type {string}
@@ -69,7 +69,7 @@ export function UpsertInventoryResponseFromJSONTyped(json: any, ignoreDiscrimina
     return {
         
         'id': json['id'] == null ? undefined : json['id'],
-        'tenantId': json['tenant_id'] == null ? undefined : json['tenant_id'],
+        'merchantId': json['merchant_id'] == null ? undefined : json['merchant_id'],
         'productId': json['product_id'] == null ? undefined : json['product_id'],
         'inStock': json['in_stock'] == null ? undefined : json['in_stock'],
         'reserved': json['reserved'] == null ? undefined : json['reserved'],
@@ -88,7 +88,7 @@ export function UpsertInventoryResponseToJSONTyped(value?: UpsertInventoryRespon
     return {
         
         'id': value['id'],
-        'tenant_id': value['tenantId'],
+        'merchant_id': value['merchantId'],
         'product_id': value['productId'],
         'in_stock': value['inStock'],
         'reserved': value['reserved'],

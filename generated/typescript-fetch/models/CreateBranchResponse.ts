@@ -30,7 +30,7 @@ export interface CreateBranchResponse {
      * @type {string}
      * @memberof CreateBranchResponse
      */
-    tenantId?: string;
+    merchantId?: string;
     /**
      * 
      * @type {string}
@@ -63,7 +63,7 @@ export function CreateBranchResponseFromJSONTyped(json: any, ignoreDiscriminator
     return {
         
         'id': json['id'] == null ? undefined : json['id'],
-        'tenantId': json['tenant_id'] == null ? undefined : json['tenant_id'],
+        'merchantId': json['merchant_id'] == null ? undefined : json['merchant_id'],
         'name': json['name'] == null ? undefined : json['name'],
         'code': json['code'] == null ? undefined : json['code'],
     };
@@ -81,7 +81,7 @@ export function CreateBranchResponseToJSONTyped(value?: CreateBranchResponse | n
     return {
         
         'id': value['id'],
-        'tenant_id': value['tenantId'],
+        'merchant_id': value['merchantId'],
         'name': value['name'],
         'code': value['code'],
     };

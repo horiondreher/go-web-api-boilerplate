@@ -7,7 +7,7 @@
 Name | Type
 ------------ | -------------
 `id` | string
-`tenantId` | string
+`merchantId` | string
 `plan` | string
 `status` | string
 `startsAt` | Date
@@ -21,7 +21,7 @@ import type { CreateSubscriptionResponse } from ''
 // TODO: Update the object below with actual values
 const example = {
   "id": null,
-  "tenantId": null,
+  "merchantId": null,
   "plan": null,
   "status": null,
   "startsAt": null,

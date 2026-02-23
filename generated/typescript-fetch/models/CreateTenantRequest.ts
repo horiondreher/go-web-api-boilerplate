@@ -16,51 +16,51 @@ import { mapValues } from '../runtime';
 /**
  * 
  * @export
- * @interface CreateTenantRequest
+ * @interface CreateMerchantRequest
  */
-export interface CreateTenantRequest {
+export interface CreateMerchantRequest {
     /**
      * 
      * @type {string}
-     * @memberof CreateTenantRequest
+     * @memberof CreateMerchantRequest
      */
     name: string;
     /**
      * 
      * @type {string}
-     * @memberof CreateTenantRequest
+     * @memberof CreateMerchantRequest
      */
     slug: string;
     /**
      * 
      * @type {string}
-     * @memberof CreateTenantRequest
+     * @memberof CreateMerchantRequest
      */
     domain: string;
     /**
      * 
-     * @type {CreateTenantRequestTypeEnum}
-     * @memberof CreateTenantRequest
+     * @type {CreateMerchantRequestTypeEnum}
+     * @memberof CreateMerchantRequest
      */
-    type: CreateTenantRequestTypeEnum;
+    type: CreateMerchantRequestTypeEnum;
 }
 
 
 /**
  * @export
  */
-export const CreateTenantRequestTypeEnum = {
+export const CreateMerchantRequestTypeEnum = {
     Bakery: 'bakery',
     Pharmacy: 'pharmacy',
     Restaurant: 'restaurant'
 } as const;
-export type CreateTenantRequestTypeEnum = typeof CreateTenantRequestTypeEnum[keyof typeof CreateTenantRequestTypeEnum];
+export type CreateMerchantRequestTypeEnum = typeof CreateMerchantRequestTypeEnum[keyof typeof CreateMerchantRequestTypeEnum];
 
 
 /**
- * Check if a given object implements the CreateTenantRequest interface.
+ * Check if a given object implements the CreateMerchantRequest interface.
  */
-export function instanceOfCreateTenantRequest(value: object): value is CreateTenantRequest {
+export function instanceOfCreateMerchantRequest(value: object): value is CreateMerchantRequest {
     if (!('name' in value) || value['name'] === undefined) return false;
     if (!('slug' in value) || value['slug'] === undefined) return false;
     if (!('domain' in value) || value['domain'] === undefined) return false;
@@ -68,11 +68,11 @@ export function instanceOfCreateTenantRequest(value: object): value is CreateTen
     return true;
 }
 
-export function CreateTenantRequestFromJSON(json: any): CreateTenantRequest {
-    return CreateTenantRequestFromJSONTyped(json, false);
+export function CreateMerchantRequestFromJSON(json: any): CreateMerchantRequest {
+    return CreateMerchantRequestFromJSONTyped(json, false);
 }
 
-export function CreateTenantRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): CreateTenantRequest {
+export function CreateMerchantRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): CreateMerchantRequest {
     if (json == null) {
         return json;
     }
@@ -85,11 +85,11 @@ export function CreateTenantRequestFromJSONTyped(json: any, ignoreDiscriminator:
     };
 }
 
-export function CreateTenantRequestToJSON(json: any): CreateTenantRequest {
-    return CreateTenantRequestToJSONTyped(json, false);
+export function CreateMerchantRequestToJSON(json: any): CreateMerchantRequest {
+    return CreateMerchantRequestToJSONTyped(json, false);
 }
 
-export function CreateTenantRequestToJSONTyped(value?: CreateTenantRequest | null, ignoreDiscriminator: boolean = false): any {
+export function CreateMerchantRequestToJSONTyped(value?: CreateMerchantRequest | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }

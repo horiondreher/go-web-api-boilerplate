@@ -14,7 +14,7 @@ import (
 
 const createPaymentMethod = `-- name: CreatePaymentMethod :one
 INSERT INTO "payment_method" (
-    "tenant_id",
+    "merchant_id",
     "type",
     "label",
     "is_default"
@@ -25,19 +25,19 @@ VALUES (
     $3,
     $4
 )
-RETURNING "id", "tenant_id", "type", "label", "is_default", "created_at", "modified_at"
+RETURNING "id", "merchant_id", "type", "label", "is_default", "created_at", "modified_at"
 `
 
 type CreatePaymentMethodParams struct {
-	TenantID  uuid.UUID
-	Type      PaymentMethodType
-	Label     string
-	IsDefault bool
+	MerchantID uuid.UUID
+	Type       PaymentMethodType
+	Label      string
+	IsDefault  bool
 }
 
 type CreatePaymentMethodRow struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	Type       PaymentMethodType
 	Label      string
 	IsDefault  bool
@@ -47,7 +47,7 @@ type CreatePaymentMethodRow struct {
 
 func (q *Queries) CreatePaymentMethod(ctx context.Context, arg CreatePaymentMethodParams) (CreatePaymentMethodRow, error) {
 	row := q.db.QueryRow(ctx, createPaymentMethod,
-		arg.TenantID,
+		arg.MerchantID,
 		arg.Type,
 		arg.Label,
 		arg.IsDefault,
@@ -55,7 +55,7 @@ func (q *Queries) CreatePaymentMethod(ctx context.Context, arg CreatePaymentMeth
 	var i CreatePaymentMethodRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
+		&i.MerchantID,
 		&i.Type,
 		&i.Label,
 		&i.IsDefault,
@@ -67,7 +67,7 @@ func (q *Queries) CreatePaymentMethod(ctx context.Context, arg CreatePaymentMeth
 
 const ensureDefaultCashPaymentMethod = `-- name: EnsureDefaultCashPaymentMethod :exec
 INSERT INTO "payment_method" (
-    "tenant_id",
+    "merchant_id",
     "type",
     "label",
     "is_default"
@@ -81,24 +81,24 @@ VALUES (
 ON CONFLICT DO NOTHING
 `
 
-func (q *Queries) EnsureDefaultCashPaymentMethod(ctx context.Context, tenantID uuid.UUID) error {
-	_, err := q.db.Exec(ctx, ensureDefaultCashPaymentMethod, tenantID)
+func (q *Queries) EnsureDefaultCashPaymentMethod(ctx context.Context, merchantID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, ensureDefaultCashPaymentMethod, merchantID)
 	return err
 }
 
-const getDefaultCashPaymentMethodByTenant = `-- name: GetDefaultCashPaymentMethodByTenant :one
-SELECT "id", "tenant_id", "type", "label", "is_default", "created_at", "modified_at"
+const getDefaultCashPaymentMethodByMerchant = `-- name: GetDefaultCashPaymentMethodByMerchant :one
+SELECT "id", "merchant_id", "type", "label", "is_default", "created_at", "modified_at"
 FROM "payment_method"
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
   AND "type" = 'cash'
   AND "deleted_at" IS NULL
 ORDER BY "is_default" DESC, "created_at" ASC
 LIMIT 1
 `
 
-type GetDefaultCashPaymentMethodByTenantRow struct {
+type GetDefaultCashPaymentMethodByMerchantRow struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	Type       PaymentMethodType
 	Label      string
 	IsDefault  bool
@@ -106,12 +106,12 @@ type GetDefaultCashPaymentMethodByTenantRow struct {
 	ModifiedAt time.Time
 }
 
-func (q *Queries) GetDefaultCashPaymentMethodByTenant(ctx context.Context, tenantID uuid.UUID) (GetDefaultCashPaymentMethodByTenantRow, error) {
-	row := q.db.QueryRow(ctx, getDefaultCashPaymentMethodByTenant, tenantID)
-	var i GetDefaultCashPaymentMethodByTenantRow
+func (q *Queries) GetDefaultCashPaymentMethodByMerchant(ctx context.Context, merchantID uuid.UUID) (GetDefaultCashPaymentMethodByMerchantRow, error) {
+	row := q.db.QueryRow(ctx, getDefaultCashPaymentMethodByMerchant, merchantID)
+	var i GetDefaultCashPaymentMethodByMerchantRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
+		&i.MerchantID,
 		&i.Type,
 		&i.Label,
 		&i.IsDefault,
@@ -121,23 +121,23 @@ func (q *Queries) GetDefaultCashPaymentMethodByTenant(ctx context.Context, tenan
 	return i, err
 }
 
-const getPaymentMethodByTenantAndID = `-- name: GetPaymentMethodByTenantAndID :one
-SELECT "id", "tenant_id", "type", "label", "is_default", "created_at", "modified_at"
+const getPaymentMethodByMerchantAndID = `-- name: GetPaymentMethodByMerchantAndID :one
+SELECT "id", "merchant_id", "type", "label", "is_default", "created_at", "modified_at"
 FROM "payment_method"
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
   AND "id" = $2
   AND "deleted_at" IS NULL
 LIMIT 1
 `
 
-type GetPaymentMethodByTenantAndIDParams struct {
-	TenantID uuid.UUID
-	ID       uuid.UUID
+type GetPaymentMethodByMerchantAndIDParams struct {
+	MerchantID uuid.UUID
+	ID         uuid.UUID
 }
 
-type GetPaymentMethodByTenantAndIDRow struct {
+type GetPaymentMethodByMerchantAndIDRow struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	Type       PaymentMethodType
 	Label      string
 	IsDefault  bool
@@ -145,12 +145,12 @@ type GetPaymentMethodByTenantAndIDRow struct {
 	ModifiedAt time.Time
 }
 
-func (q *Queries) GetPaymentMethodByTenantAndID(ctx context.Context, arg GetPaymentMethodByTenantAndIDParams) (GetPaymentMethodByTenantAndIDRow, error) {
-	row := q.db.QueryRow(ctx, getPaymentMethodByTenantAndID, arg.TenantID, arg.ID)
-	var i GetPaymentMethodByTenantAndIDRow
+func (q *Queries) GetPaymentMethodByMerchantAndID(ctx context.Context, arg GetPaymentMethodByMerchantAndIDParams) (GetPaymentMethodByMerchantAndIDRow, error) {
+	row := q.db.QueryRow(ctx, getPaymentMethodByMerchantAndID, arg.MerchantID, arg.ID)
+	var i GetPaymentMethodByMerchantAndIDRow
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
+		&i.MerchantID,
 		&i.Type,
 		&i.Label,
 		&i.IsDefault,
@@ -160,17 +160,17 @@ func (q *Queries) GetPaymentMethodByTenantAndID(ctx context.Context, arg GetPaym
 	return i, err
 }
 
-const listPaymentMethodsByTenant = `-- name: ListPaymentMethodsByTenant :many
-SELECT "id", "tenant_id", "type", "label", "is_default", "created_at", "modified_at"
+const listPaymentMethodsByMerchant = `-- name: ListPaymentMethodsByMerchant :many
+SELECT "id", "merchant_id", "type", "label", "is_default", "created_at", "modified_at"
 FROM "payment_method"
-WHERE "tenant_id" = $1
+WHERE "merchant_id" = $1
   AND "deleted_at" IS NULL
 ORDER BY "is_default" DESC, "created_at" ASC
 `
 
-type ListPaymentMethodsByTenantRow struct {
+type ListPaymentMethodsByMerchantRow struct {
 	ID         uuid.UUID
-	TenantID   uuid.UUID
+	MerchantID uuid.UUID
 	Type       PaymentMethodType
 	Label      string
 	IsDefault  bool
@@ -178,18 +178,18 @@ type ListPaymentMethodsByTenantRow struct {
 	ModifiedAt time.Time
 }
 
-func (q *Queries) ListPaymentMethodsByTenant(ctx context.Context, tenantID uuid.UUID) ([]ListPaymentMethodsByTenantRow, error) {
-	rows, err := q.db.Query(ctx, listPaymentMethodsByTenant, tenantID)
+func (q *Queries) ListPaymentMethodsByMerchant(ctx context.Context, merchantID uuid.UUID) ([]ListPaymentMethodsByMerchantRow, error) {
+	rows, err := q.db.Query(ctx, listPaymentMethodsByMerchant, merchantID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []ListPaymentMethodsByTenantRow{}
+	items := []ListPaymentMethodsByMerchantRow{}
 	for rows.Next() {
-		var i ListPaymentMethodsByTenantRow
+		var i ListPaymentMethodsByMerchantRow
 		if err := rows.Scan(
 			&i.ID,
-			&i.TenantID,
+			&i.MerchantID,
 			&i.Type,
 			&i.Label,
 			&i.IsDefault,

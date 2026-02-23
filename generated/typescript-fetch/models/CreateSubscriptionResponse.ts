@@ -30,7 +30,7 @@ export interface CreateSubscriptionResponse {
      * @type {string}
      * @memberof CreateSubscriptionResponse
      */
-    tenantId?: string;
+    merchantId?: string;
     /**
      * 
      * @type {string}
@@ -75,7 +75,7 @@ export function CreateSubscriptionResponseFromJSONTyped(json: any, ignoreDiscrim
     return {
         
         'id': json['id'] == null ? undefined : json['id'],
-        'tenantId': json['tenant_id'] == null ? undefined : json['tenant_id'],
+        'merchantId': json['merchant_id'] == null ? undefined : json['merchant_id'],
         'plan': json['plan'] == null ? undefined : json['plan'],
         'status': json['status'] == null ? undefined : json['status'],
         'startsAt': json['starts_at'] == null ? undefined : (new Date(json['starts_at'])),
@@ -95,7 +95,7 @@ export function CreateSubscriptionResponseToJSONTyped(value?: CreateSubscription
     return {
         
         'id': value['id'],
-        'tenant_id': value['tenantId'],
+        'merchant_id': value['merchantId'],
         'plan': value['plan'],
         'status': value['status'],
         'starts_at': value['startsAt'] == null ? value['startsAt'] : value['startsAt'].toISOString(),

@@ -6,7 +6,7 @@
 
 Name | Type
 ------------ | -------------
-`tenantId` | string
+`merchantId` | string
 `name` | string
 `code` | string
 
@@ -17,7 +17,7 @@ import type { CreateBranchRequest } from ''
 
 // TODO: Update the object below with actual values
 const example = {
-  "tenantId": null,
+  "merchantId": null,
   "name": null,
   "code": null,
 } satisfies CreateBranchRequest

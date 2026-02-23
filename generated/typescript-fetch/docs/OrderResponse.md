@@ -7,7 +7,7 @@
 Name | Type
 ------------ | -------------
 `id` | string
-`tenantId` | string
+`merchantId` | string
 `cartId` | string
 `status` | string
 `fulfillmentType` | string
@@ -23,7 +23,7 @@ import type { OrderResponse } from ''
 // TODO: Update the object below with actual values
 const example = {
   "id": null,
-  "tenantId": null,
+  "merchantId": null,
   "cartId": null,
   "status": null,
   "fulfillmentType": null,

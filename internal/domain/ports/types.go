@@ -7,53 +7,80 @@ import (
 )
 
 type NewUser struct {
-	TenantID uuid.UUID
-	Role     string
-	FullName string
-	Email    string
-	Password string
+	MerchantID uuid.UUID
+	Role       string
+	FullName   string
+	Email      string
+	Password   string
 }
 
-type NewTenant struct {
-	Name   string
-	Slug   string
-	Domain string
-	Type   string
+type NewMerchant struct {
+	Name    string
+	Slug    string
+	Logo    string
+	Number  string
+	Address string
+	NTN     string
+	Domain  string
+	Type    string
 }
 
 type NewBranch struct {
-	TenantID uuid.UUID
-	Name     string
-	Code     string
+	MerchantID       uuid.UUID
+	Name             string
+	Code             string
+	Address          string
+	Latitude         float64
+	Longitude        float64
+	DeliveryRadiusKM float64
+}
+
+type NewDeliveryArea struct {
+	MerchantID uuid.UUID
+	BranchID   uuid.UUID
+	Name       string
+	City       string
+	Polygon    []DeliveryZonePoint
+}
+
+type DeliveryZonePoint struct {
+	Lat float64
+	Lng float64
+}
+
+type NewVATRule struct {
+	MerchantID        uuid.UUID
+	ProductID         *uuid.UUID
+	PaymentMethodType string
+	VATPercent        float64
 }
 
 type NewSubscription struct {
-	TenantID uuid.UUID
-	Plan     string
-	Status   string
-	StartsAt time.Time
-	EndsAt   time.Time
+	MerchantID uuid.UUID
+	Plan       string
+	Status     string
+	StartsAt   time.Time
+	EndsAt     time.Time
 }
 
 type LoginUser struct {
-	TenantID uuid.UUID
-	Email    string
-	Password string
+	MerchantID uuid.UUID
+	Email      string
+	Password   string
 }
 
-type TenantContext struct {
-	TenantID           uuid.UUID
-	TenantSlug         string
-	TenantType         string
+type MerchantContext struct {
+	MerchantID         uuid.UUID
+	MerchantSlug       string
+	MerchantType       string
 	SubscriptionStatus string
 }
 
 type NewProduct struct {
-	TenantID             uuid.UUID
+	MerchantID           uuid.UUID
 	Name                 string
 	Sku                  string
-	Price                int64
-	VATPercent           float64
+	BasePrice            int64
 	IsPreorder           bool
 	MadeToOrder          bool
 	RequiresPrescription bool
@@ -62,34 +89,35 @@ type NewProduct struct {
 }
 
 type NewDiscount struct {
-	TenantID  uuid.UUID
-	ProductID uuid.UUID
-	Code      string
-	Name      string
-	Type      string
-	Value     float64
-	StartsAt  time.Time
-	EndsAt    time.Time
+	MerchantID uuid.UUID
+	ProductID  uuid.UUID
+	Code       string
+	Name       string
+	Type       string
+	Value      float64
+	StartsAt   time.Time
+	EndsAt     time.Time
 }
 
 type NewProductAddon struct {
-	TenantID  uuid.UUID
-	ProductID uuid.UUID
-	Name      string
-	Price     int64
+	MerchantID uuid.UUID
+	ProductID  uuid.UUID
+	Name       string
+	Price      int64
 }
 
 type NewInventory struct {
-	TenantID  uuid.UUID
-	ProductID uuid.UUID
-	InStock   int32
+	MerchantID uuid.UUID
+	ProductID  uuid.UUID
+	InStock    int32
 }
 
 type NewCartItem struct {
-	TenantID        uuid.UUID
-	UserUID         uuid.UUID
+	MerchantID      uuid.UUID
+	SessionID       uuid.UUID
 	ProductID       uuid.UUID
 	Quantity        int32
+	VATPercent      float64
 	Note            string
 	PrescriptionRef string
 	HasNote         bool
@@ -104,7 +132,7 @@ type NewOrderLocation struct {
 }
 
 type NewOrder struct {
-	TenantID         uuid.UUID
+	MerchantID       uuid.UUID
 	CartID           uuid.UUID
 	PaymentMethodRef string
 	FulfillmentType  string
@@ -112,21 +140,21 @@ type NewOrder struct {
 }
 
 type NewPaymentMethod struct {
-	TenantID  uuid.UUID
-	Type      string
-	Label     string
-	IsDefault bool
+	MerchantID uuid.UUID
+	Type       string
+	Label      string
+	IsDefault  bool
 }
 
 type PayOrder struct {
-	TenantID         uuid.UUID
+	MerchantID       uuid.UUID
 	OrderID          uuid.UUID
 	PaymentMethodRef string
 	Amount           int64
 }
 
 type NewUserSession struct {
-	TenantID              uuid.UUID
+	MerchantID            uuid.UUID
 	RefreshTokenID        uuid.UUID
 	Email                 string
 	RefreshToken          string

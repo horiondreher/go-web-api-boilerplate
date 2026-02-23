@@ -12,13 +12,13 @@ import (
 var (
 	ErrInvalidToken    = errors.New("token is invalid")
 	ErrExpiredToken    = errors.New("token has expired")
-	ErrInvalidInstance = errors.New("paseto maker is not initialized")
+	ErrInvalidInstance = errors.New("jwt maker is not initialized")
 )
 
 type Payload struct {
 	ID                 uuid.UUID `json:"id"`
-	TenantID           uuid.UUID `json:"tenant_id"`
-	TenantSlug         string    `json:"tenant_slug"`
+	MerchantID         uuid.UUID `json:"merchant_id"`
+	MerchantSlug       string    `json:"merchant_slug"`
 	SubscriptionStatus string    `json:"subscription_status"`
 	Email              string    `json:"email"`
 	Role               string    `json:"role"`
@@ -26,7 +26,7 @@ type Payload struct {
 	ExpiredAt          time.Time `json:"expired_at"`
 }
 
-func NewPayload(tenantID uuid.UUID, tenantSlug string, subscriptionStatus string, email string, role string, duration time.Duration) (*Payload, *domainerr.DomainError) {
+func NewPayload(merchantID uuid.UUID, merchantSlug string, subscriptionStatus string, email string, role string, duration time.Duration) (*Payload, *domainerr.DomainError) {
 	tokenID, err := uuid.NewRandom()
 	if err != nil {
 		return nil, domainerr.NewDomainError(http.StatusInternalServerError, domainerr.UnexpectedError, err.Error(), err)
@@ -34,8 +34,8 @@ func NewPayload(tenantID uuid.UUID, tenantSlug string, subscriptionStatus string
 
 	payload := &Payload{
 		ID:                 tokenID,
-		TenantID:           tenantID,
-		TenantSlug:         tenantSlug,
+		MerchantID:         merchantID,
+		MerchantSlug:       merchantSlug,
 		SubscriptionStatus: subscriptionStatus,
 		Email:              email,
 		Role:               role,
