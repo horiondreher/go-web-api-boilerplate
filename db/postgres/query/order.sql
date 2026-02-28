@@ -38,19 +38,19 @@ INSERT INTO "order" (
     "total"
 )
 VALUES (
-    $1,
-    $2,
-    $3,
-    $4,
-    $5,
-    $6,
-    $7,
-    $8,
-    $9,
-    $10,
-    $11,
-  $12,
-  $13
+    sqlc.arg(merchant_id),
+    sqlc.arg(session_id),
+  NULLIF(sqlc.arg(branch_id)::uuid, '00000000-0000-0000-0000-000000000000'::uuid),
+    sqlc.arg(cart_id),
+    sqlc.arg(status),
+    sqlc.arg(fulfillment_type),
+    sqlc.arg(delivery_address_line),
+    sqlc.arg(delivery_city),
+    sqlc.arg(delivery_lat),
+    sqlc.arg(delivery_lng),
+    sqlc.arg(subtotal),
+    sqlc.arg(tax),
+    sqlc.arg(total)
 )
 RETURNING "id", "merchant_id", "session_id", "branch_id", "cart_id", "status", "fulfillment_type", "subtotal", "tax", "total", "created_at", "modified_at";
 

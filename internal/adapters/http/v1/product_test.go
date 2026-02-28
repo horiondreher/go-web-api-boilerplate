@@ -16,6 +16,12 @@ type createProductResponseForTest struct {
 	ID string `json:"id"`
 }
 
+type listProductResponseForTest struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Category string `json:"category"`
+}
+
 type createBranchResponseForProductTest struct {
 	ID string `json:"id"`
 }
@@ -81,6 +87,60 @@ func Test_Product_Discount_Addon_MerchantAwareFlow(t *testing.T) {
 	createProductForProductFlow(t, server, restaurantDomain, restaurantAccessToken, restaurantMadeToOrderBody, http.StatusUnprocessableEntity)
 }
 
+func Test_Product_ListByCategory_Filter(t *testing.T) {
+	server, err := NewHTTPAdapter(testUserService)
+	require.NoError(t, err)
+
+	restaurantSlug := "restaurant-" + utils.RandomString(6)
+	restaurantDomain := restaurantSlug + ".localhost"
+	restaurantID := createMerchantForProductFlow(t, server, restaurantSlug, restaurantDomain, "restaurant")
+	createSubscriptionForProductFlow(t, server, restaurantID, restaurantDomain, "active")
+	restaurantAccessToken := createAccessTokenForMerchantTest(t, server, restaurantDomain)
+
+	createProductForProductFlow(t, server, restaurantDomain, restaurantAccessToken, `{"name":"Zinger Burger","category":"fast_food","sku":"RST-CAT-001","base_price":1200}`, http.StatusCreated)
+	createProductForProductFlow(t, server, restaurantDomain, restaurantAccessToken, `{"name":"Club Sandwich","category":"fast_food","sku":"RST-CAT-002","base_price":950}`, http.StatusCreated)
+	createProductForProductFlow(t, server, restaurantDomain, restaurantAccessToken, `{"name":"Mint Margarita","category":"beverages","sku":"RST-CAT-003","base_price":450}`, http.StatusCreated)
+
+	req, err := http.NewRequest(http.MethodGet, "/api/v1/owner/products?category=fast_food", nil)
+	require.NoError(t, err)
+	req.Host = restaurantDomain
+	setBearerToken(req, restaurantAccessToken)
+
+	recorder := httptest.NewRecorder()
+	server.router.ServeHTTP(recorder, req)
+	require.Equal(t, http.StatusOK, recorder.Code)
+
+	var products []listProductResponseForTest
+	err = json.NewDecoder(recorder.Body).Decode(&products)
+	require.NoError(t, err)
+	require.Len(t, products, 2)
+	for _, product := range products {
+		require.Equal(t, "fast_food", product.Category)
+		require.NotEmpty(t, product.ID)
+		require.NotEmpty(t, product.Name)
+	}
+}
+
+func Test_Product_Create_RequiresCategory(t *testing.T) {
+	server, err := NewHTTPAdapter(testUserService)
+	require.NoError(t, err)
+
+	bakerySlug := "bakery-" + utils.RandomString(6)
+	bakeryDomain := bakerySlug + ".localhost"
+	bakeryID := createMerchantForProductFlow(t, server, bakerySlug, bakeryDomain, "bakery")
+	createSubscriptionForProductFlow(t, server, bakeryID, bakeryDomain, "active")
+	bakeryAccessToken := createAccessTokenForMerchantTest(t, server, bakeryDomain)
+
+	req, err := http.NewRequest(http.MethodPost, "/api/v1/owner/products", bytes.NewBufferString(`{"name":"Chocolate Fudge Cake","sku":"BK-CAT-REQ-001","base_price":1299}`))
+	require.NoError(t, err)
+	req.Host = bakeryDomain
+	setBearerToken(req, bakeryAccessToken)
+
+	recorder := httptest.NewRecorder()
+	server.router.ServeHTTP(recorder, req)
+	require.Equal(t, http.StatusUnprocessableEntity, recorder.Code)
+}
+
 func createMerchantForProductFlow(t *testing.T, server *HTTPAdapter, slug string, domain string, merchantType string) string {
 	t.Helper()
 	body := fmt.Sprintf(`{"name":"%s","slug":"%s","type":"%s","domain":"%s"}`, slug, slug, merchantType, domain)
@@ -109,16 +169,15 @@ func createSubscriptionForProductFlow(t *testing.T, server *HTTPAdapter, merchan
 	require.Equal(t, http.StatusCreated, recorder.Code)
 }
 
-func createBranchForProductFlow(t *testing.T, server *HTTPAdapter, merchantID string, host string, code string, latitude float64, longitude float64, deliveryRadiusKM float64) string {
+func createBranchForProductFlow(t *testing.T, server *HTTPAdapter, merchantID string, host string, code string, latitude float64, longitude float64) string {
 	t.Helper()
-	body := fmt.Sprintf(`{"merchant_id":"%s","name":"%s Branch","code":"%s","address":"%s Street","latitude":%f,"longitude":%f,"delivery_radius_km":%f}`,
+	body := fmt.Sprintf(`{"merchant_id":"%s","name":"%s Branch","code":"%s","address":"%s Street","latitude":%f,"longitude":%f}`,
 		merchantID,
 		code,
 		code,
 		code,
 		latitude,
 		longitude,
-		deliveryRadiusKM,
 	)
 	req, err := http.NewRequest(http.MethodPost, "/api/v1/admin/branches", bytes.NewBufferString(body))
 	require.NoError(t, err)
@@ -137,7 +196,7 @@ func createBranchForProductFlow(t *testing.T, server *HTTPAdapter, merchantID st
 
 func createProductForProductFlow(t *testing.T, server *HTTPAdapter, host string, accessToken string, body string, expectedCode int) string {
 	t.Helper()
-	req, err := http.NewRequest(http.MethodPost, "/api/v1/owner/products", bytes.NewBufferString(body))
+	req, err := http.NewRequest(http.MethodPost, "/api/v1/owner/products", bytes.NewBufferString(ensureProductCategoryForTest(body)))
 	require.NoError(t, err)
 	req.Host = host
 	setBearerToken(req, accessToken)
@@ -154,4 +213,22 @@ func createProductForProductFlow(t *testing.T, server *HTTPAdapter, host string,
 	require.NoError(t, err)
 	require.NotEmpty(t, productRes.ID)
 	return productRes.ID
+}
+
+func ensureProductCategoryForTest(body string) string {
+	requestBody := map[string]any{}
+	if err := json.Unmarshal([]byte(body), &requestBody); err != nil {
+		return body
+	}
+
+	if _, exists := requestBody["category"]; !exists {
+		requestBody["category"] = "general"
+	}
+
+	encodedBody, err := json.Marshal(requestBody)
+	if err != nil {
+		return body
+	}
+
+	return string(encodedBody)
 }

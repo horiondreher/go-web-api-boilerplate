@@ -78,24 +78,22 @@ func (adapter *HTTPAdapter) createMerchant(w http.ResponseWriter, r *http.Reques
 }
 
 type CreateBranchRequestDto struct {
-	MerchantID       string   `json:"merchant_id" validate:"required,uuid"`
-	Name             string   `json:"name" validate:"required"`
-	Code             string   `json:"code" validate:"required"`
-	Address          string   `json:"address" validate:"required"`
-	Latitude         *float64 `json:"latitude" validate:"required,gte=-90,lte=90"`
-	Longitude        *float64 `json:"longitude" validate:"required,gte=-180,lte=180"`
-	DeliveryRadiusKM *float64 `json:"delivery_radius_km" validate:"omitempty,gt=0,lte=50"`
+	MerchantID string   `json:"merchant_id" validate:"required,uuid"`
+	Name       string   `json:"name" validate:"required"`
+	Code       string   `json:"code" validate:"required"`
+	Address    string   `json:"address" validate:"required"`
+	Latitude   *float64 `json:"latitude" validate:"required,gte=-90,lte=90"`
+	Longitude  *float64 `json:"longitude" validate:"required,gte=-180,lte=180"`
 }
 
 type CreateBranchResponseDto struct {
-	ID               uuid.UUID `json:"id"`
-	MerchantID       uuid.UUID `json:"merchant_id"`
-	Name             string    `json:"name"`
-	Code             string    `json:"code"`
-	Address          string    `json:"address"`
-	Latitude         float64   `json:"latitude"`
-	Longitude        float64   `json:"longitude"`
-	DeliveryRadiusKM float64   `json:"delivery_radius_km"`
+	ID         uuid.UUID `json:"id"`
+	MerchantID uuid.UUID `json:"merchant_id"`
+	Name       string    `json:"name"`
+	Code       string    `json:"code"`
+	Address    string    `json:"address"`
+	Latitude   float64   `json:"latitude"`
+	Longitude  float64   `json:"longitude"`
 }
 
 func (adapter *HTTPAdapter) createBranch(w http.ResponseWriter, r *http.Request) *domainerr.DomainError {
@@ -121,26 +119,19 @@ func (adapter *HTTPAdapter) createBranch(w http.ResponseWriter, r *http.Request)
 		Address:    reqDto.Address,
 		Latitude:   *reqDto.Latitude,
 		Longitude:  *reqDto.Longitude,
-		DeliveryRadiusKM: func() float64 {
-			if reqDto.DeliveryRadiusKM == nil {
-				return 0
-			}
-			return *reqDto.DeliveryRadiusKM
-		}(),
 	})
 	if serviceErr != nil {
 		return serviceErr
 	}
 
 	return httputils.Encode(w, r, http.StatusCreated, CreateBranchResponseDto{
-		ID:               branch.ID,
-		MerchantID:       branch.MerchantID,
-		Name:             branch.Name,
-		Code:             branch.Code,
-		Address:          branch.Address,
-		Latitude:         branch.Latitude,
-		Longitude:        branch.Longitude,
-		DeliveryRadiusKM: branch.DeliveryRadiusKm,
+		ID:         branch.ID,
+		MerchantID: branch.MerchantID,
+		Name:       branch.Name,
+		Code:       branch.Code,
+		Address:    branch.Address,
+		Latitude:   branch.Latitude,
+		Longitude:  branch.Longitude,
 	})
 }
 
@@ -297,8 +288,8 @@ func (adapter *HTTPAdapter) createVATRule(w http.ResponseWriter, r *http.Request
 	}
 
 	var responseProductID *uuid.UUID
-	if rule.ProductID.Valid {
-		id := uuid.UUID(rule.ProductID.Bytes)
+	if rule.ProductID != uuid.Nil {
+		id := rule.ProductID
 		responseProductID = &id
 	}
 

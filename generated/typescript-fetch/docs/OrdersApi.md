@@ -4,8 +4,8 @@ All URIs are relative to *http://localhost:8080/api/v1*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**createOrder**](OrdersApi.md#createorderoperation) | **POST** /orders | Create order from active cart |
-| [**updateOrderStatus**](OrdersApi.md#updateorderstatusoperation) | **PATCH** /orders/{id}/status | Update order status |
+| [**createOrder**](OrdersApi.md#createorderoperation) | **POST** /owner/orders | Create order from active cart |
+| [**updateOrderStatus**](OrdersApi.md#updateorderstatusoperation) | **PATCH** /owner/orders/{id}/status | Update order status |
 
 
 

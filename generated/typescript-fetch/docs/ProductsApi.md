@@ -4,9 +4,9 @@ All URIs are relative to *http://localhost:8080/api/v1*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**createDiscount**](ProductsApi.md#creatediscountoperation) | **POST** /products/{id}/discounts | Create product discount |
-| [**createProduct**](ProductsApi.md#createproductoperation) | **POST** /products | Create product |
-| [**createProductAddon**](ProductsApi.md#createproductaddonoperation) | **POST** /products/{id}/addons | Create product add-on |
+| [**createDiscount**](ProductsApi.md#creatediscountoperation) | **POST** /owner/products/{id}/discounts | Create product discount |
+| [**createProduct**](ProductsApi.md#createproductoperation) | **POST** /owner/products | Create product |
+| [**createProductAddon**](ProductsApi.md#createproductaddonoperation) | **POST** /owner/products/{id}/addons | Create product add-on |
 
 
 

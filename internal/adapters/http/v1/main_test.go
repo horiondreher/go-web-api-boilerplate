@@ -20,6 +20,7 @@ import (
 )
 
 var testUserService *service.ServiceManager
+var testDB *pgxpool.Pool
 
 func TestMain(m *testing.M) {
 	ctx := context.Background()
@@ -66,6 +67,7 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		log.Fatalf("cannot connect to database: %v", err)
 	}
+	testDB = conn
 
 	testStore := pgsqlc.New(conn)
 	testUserService = service.NewServiceManager(testStore)

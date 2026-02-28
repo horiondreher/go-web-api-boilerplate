@@ -48,7 +48,7 @@ export interface CreateProductResponse {
      * @type {number}
      * @memberof CreateProductResponse
      */
-    price?: number;
+    basePrice?: number;
 }
 
 /**
@@ -72,7 +72,7 @@ export function CreateProductResponseFromJSONTyped(json: any, ignoreDiscriminato
         'merchantId': json['merchant_id'] == null ? undefined : json['merchant_id'],
         'name': json['name'] == null ? undefined : json['name'],
         'sku': json['sku'] == null ? undefined : json['sku'],
-        'price': json['price'] == null ? undefined : json['price'],
+        'basePrice': json['base_price'] == null ? undefined : json['base_price'],
     };
 }
 
@@ -91,7 +91,7 @@ export function CreateProductResponseToJSONTyped(value?: CreateProductResponse |
         'merchant_id': value['merchantId'],
         'name': value['name'],
         'sku': value['sku'],
-        'price': value['price'],
+        'base_price': value['basePrice'],
     };
 }
 

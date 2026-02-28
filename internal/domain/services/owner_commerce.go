@@ -14,7 +14,7 @@ import (
 )
 
 func (service *ServiceManager) UpsertInventoryForProduct(ctx context.Context, inventory ports.NewInventory) (pgsqlc.Inventory, *domainerr.DomainError) {
-	_, productErr := service.GetProductByMerchantAndID(ctx, inventory.MerchantID, inventory.ProductID)
+	_, productErr := service.GetProductByMerchantAndProductID(ctx, inventory.MerchantID, inventory.ProductID)
 	if productErr != nil {
 		return pgsqlc.Inventory{}, domainerr.NewDomainError(http.StatusUnauthorized, domainerr.UnauthorizedError, "invalid merchant product", productErr)
 	}
@@ -36,7 +36,7 @@ func (service *ServiceManager) CreateCartItem(ctx context.Context, item ports.Ne
 		return pgsqlc.CreateCartItemRow{}, domainerr.NewDomainError(http.StatusUnprocessableEntity, domainerr.ValidationError, map[string]string{"vat_percent": "must be between 0 and 100"}, errors.New("invalid vat percent"))
 	}
 
-	product, productErr := service.GetProductByMerchantAndID(ctx, item.MerchantID, item.ProductID)
+	product, productErr := service.GetProductByMerchantAndProductID(ctx, item.MerchantID, item.ProductID)
 	if productErr != nil {
 		return pgsqlc.CreateCartItemRow{}, domainerr.NewDomainError(http.StatusUnauthorized, domainerr.UnauthorizedError, "invalid merchant product", productErr)
 	}

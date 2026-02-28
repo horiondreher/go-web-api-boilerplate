@@ -3,6 +3,7 @@ package v1
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -160,6 +161,8 @@ func (adapter *HTTPAdapter) listDeliveryAreas(w http.ResponseWriter, r *http.Req
 		return merchantErr
 	}
 
+	requestedCity := strings.TrimSpace(r.URL.Query().Get("city"))
+
 	areas, serviceErr := adapter.userService.ListDeliveryAreas(r.Context(), merchantCtx.MerchantID)
 	if serviceErr != nil {
 		return serviceErr
@@ -167,6 +170,10 @@ func (adapter *HTTPAdapter) listDeliveryAreas(w http.ResponseWriter, r *http.Req
 
 	response := make([]DeliveryAreaResponseDto, 0, len(areas))
 	for _, area := range areas {
+		if requestedCity != "" && !strings.EqualFold(strings.TrimSpace(area.City), requestedCity) {
+			continue
+		}
+
 		zones := make([]DeliveryZonePointDto, 0)
 		if err := json.Unmarshal(area.PolygonPoints, &zones); err != nil {
 			return domainerr.NewDomainError(http.StatusInternalServerError, domainerr.InternalError, "invalid delivery area polygon", err)

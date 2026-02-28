@@ -315,18 +315,37 @@ func (ns NullUserRole) Value() (driver.Value, error) {
 	return string(ns.UserRole), nil
 }
 
+type Area struct {
+	ID            uuid.UUID
+	Name          string
+	City          string
+	PolygonPoints []byte
+	CreatedAt     time.Time
+	ModifiedAt    time.Time
+	DeletedAt     time.Time
+}
+
 type Branch struct {
-	ID               uuid.UUID
-	MerchantID       uuid.UUID
-	Name             string
-	Code             string
-	Address          string
-	Latitude         float64
-	Longitude        float64
-	DeliveryRadiusKm float64
-	CreatedAt        time.Time
-	ModifiedAt       time.Time
-	DeletedAt        time.Time
+	ID         uuid.UUID
+	MerchantID uuid.UUID
+	Name       string
+	Code       string
+	Address    string
+	Latitude   float64
+	Longitude  float64
+	CreatedAt  time.Time
+	ModifiedAt time.Time
+	DeletedAt  time.Time
+}
+
+type BranchServiceZone struct {
+	ID         uuid.UUID
+	MerchantID uuid.UUID
+	BranchID   uuid.UUID
+	ZoneID     uuid.UUID
+	CreatedAt  time.Time
+	ModifiedAt time.Time
+	DeletedAt  time.Time
 }
 
 type Cart struct {
@@ -353,12 +372,25 @@ type CartItem struct {
 	DeletedAt       time.Time
 }
 
-type CartItemAddon struct {
+type Category struct {
 	ID         uuid.UUID
 	MerchantID uuid.UUID
-	CartItemID uuid.UUID
-	AddonID    uuid.UUID
-	Quantity   int32
+	Name       string
+	CreatedAt  time.Time
+	ModifiedAt time.Time
+	DeletedAt  time.Time
+}
+
+type DeliveryArea struct {
+	ID            uuid.UUID
+	MerchantID    uuid.UUID
+	BranchID      uuid.UUID
+	Name          string
+	City          string
+	PolygonPoints []byte
+	CreatedAt     time.Time
+	ModifiedAt    time.Time
+	DeletedAt     time.Time
 }
 
 type Discount struct {
@@ -454,6 +486,7 @@ type Product struct {
 	ID                   uuid.UUID
 	MerchantID           uuid.UUID
 	Name                 string
+	CategoryID           uuid.UUID
 	Sku                  string
 	BasePrice            int64
 	IsPreorder           bool
@@ -477,17 +510,6 @@ type ProductAddon struct {
 	DeletedAt  time.Time
 }
 
-type VatRule struct {
-	ID                uuid.UUID
-	MerchantID        uuid.UUID
-	ProductID         pgtype.UUID
-	PaymentMethodType PaymentMethodType
-	VatPercent        pgtype.Numeric
-	CreatedAt         time.Time
-	ModifiedAt        time.Time
-	DeletedAt         time.Time
-}
-
 type Session struct {
 	ID           int64
 	UID          uuid.UUID
@@ -499,6 +521,17 @@ type Session struct {
 	IsBlocked    bool
 	ExpiresAt    time.Time
 	CreatedAt    time.Time
+}
+
+type SessionArea struct {
+	ID               uuid.UUID
+	MerchantID       uuid.UUID
+	SessionID        uuid.UUID
+	AreaID           uuid.UUID
+	ResolutionSource string
+	CreatedAt        time.Time
+	ModifiedAt       time.Time
+	DeletedAt        time.Time
 }
 
 type Subscription struct {
@@ -524,6 +557,37 @@ type User struct {
 	BranchID   uuid.UUID
 	IsActive   bool
 	LastLogin  time.Time
+	CreatedAt  time.Time
+	ModifiedAt time.Time
+	DeletedAt  time.Time
+}
+
+type VatRule struct {
+	ID                uuid.UUID
+	MerchantID        uuid.UUID
+	ProductID         uuid.UUID
+	PaymentMethodType PaymentMethodType
+	VatPercent        pgtype.Numeric
+	CreatedAt         time.Time
+	ModifiedAt        time.Time
+	DeletedAt         time.Time
+}
+
+type Zone struct {
+	ID         uuid.UUID
+	MerchantID uuid.UUID
+	Name       string
+	City       string
+	CreatedAt  time.Time
+	ModifiedAt time.Time
+	DeletedAt  time.Time
+}
+
+type ZoneArea struct {
+	ID         uuid.UUID
+	MerchantID uuid.UUID
+	ZoneID     uuid.UUID
+	AreaID     uuid.UUID
 	CreatedAt  time.Time
 	ModifiedAt time.Time
 	DeletedAt  time.Time

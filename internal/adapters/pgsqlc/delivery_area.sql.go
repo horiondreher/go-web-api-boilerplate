@@ -17,15 +17,15 @@ INSERT INTO "delivery_area" (
     "merchant_id",
     "branch_id",
     "name",
-	"city",
-	"polygon_points"
+  "city",
+  "polygon_points"
 )
 VALUES (
     $1,
     $2,
     $3,
-	$4,
-	$5
+  $4,
+  $5
 )
 RETURNING "id", "merchant_id", "branch_id", "name", "city", "polygon_points", "created_at", "modified_at"
 `
@@ -96,7 +96,7 @@ func (q *Queries) ListDeliveryAreasByMerchant(ctx context.Context, merchantID uu
 		return nil, err
 	}
 	defer rows.Close()
-	var items []ListDeliveryAreasByMerchantRow
+	items := []ListDeliveryAreasByMerchantRow{}
 	for rows.Next() {
 		var i ListDeliveryAreasByMerchantRow
 		if err := rows.Scan(

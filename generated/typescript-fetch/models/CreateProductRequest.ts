@@ -36,13 +36,7 @@ export interface CreateProductRequest {
      * @type {number}
      * @memberof CreateProductRequest
      */
-    price: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof CreateProductRequest
-     */
-    vatPercent: number;
+    basePrice: number;
     /**
      * 
      * @type {boolean}
@@ -81,8 +75,7 @@ export interface CreateProductRequest {
 export function instanceOfCreateProductRequest(value: object): value is CreateProductRequest {
     if (!('name' in value) || value['name'] === undefined) return false;
     if (!('sku' in value) || value['sku'] === undefined) return false;
-    if (!('price' in value) || value['price'] === undefined) return false;
-    if (!('vatPercent' in value) || value['vatPercent'] === undefined) return false;
+    if (!('basePrice' in value) || value['basePrice'] === undefined) return false;
     return true;
 }
 
@@ -98,8 +91,7 @@ export function CreateProductRequestFromJSONTyped(json: any, ignoreDiscriminator
         
         'name': json['name'],
         'sku': json['sku'],
-        'price': json['price'],
-        'vatPercent': json['vat_percent'],
+        'basePrice': json['base_price'],
         'isPreorder': json['is_preorder'] == null ? undefined : json['is_preorder'],
         'madeToOrder': json['made_to_order'] == null ? undefined : json['made_to_order'],
         'requiresPrescription': json['requires_prescription'] == null ? undefined : json['requires_prescription'],
@@ -121,8 +113,7 @@ export function CreateProductRequestToJSONTyped(value?: CreateProductRequest | n
         
         'name': value['name'],
         'sku': value['sku'],
-        'price': value['price'],
-        'vat_percent': value['vatPercent'],
+        'base_price': value['basePrice'],
         'is_preorder': value['isPreorder'],
         'made_to_order': value['madeToOrder'],
         'requires_prescription': value['requiresPrescription'],

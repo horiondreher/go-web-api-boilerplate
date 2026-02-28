@@ -1,0 +1,1549 @@
+openapi: 3.0.3
+info:
+  title: Go Web API Boilerplate
+  version: 1.0.0
+  description: OpenAPI specification for the v1 HTTP API.
+servers:
+  - url: http://localhost:8080/api/v1
+tags:
+  - name: Auth
+  - name: Users
+  - name: Merchants
+  - name: Products
+  - name: Cart
+  - name: Inventory
+  - name: Orders
+  - name: Payments
+paths:
+  /admin/merchants:
+    post:
+      tags:
+        - Merchants
+      summary: Create merchant
+      operationId: createMerchant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMerchantRequest'
+      responses:
+        '201':
+          description: Merchant created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateMerchantResponse'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /admin/branches:
+    post:
+      tags:
+        - Merchants
+      summary: Create branch
+      operationId: createBranch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBranchRequest'
+      responses:
+        '201':
+          description: Branch created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateBranchResponse'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /admin/areas:
+    post:
+      tags:
+        - Merchants
+      summary: Create area
+      operationId: createArea
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAreaRequest'
+      responses:
+        '201':
+          description: Area created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateAreaResponse'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+    get:
+      tags:
+        - Merchants
+      summary: List areas
+      operationId: listAreas
+      parameters:
+        - in: query
+          name: city
+          required: false
+          description: Optional city filter (case-insensitive exact match)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Areas listed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AreaListItemResponse'
+        '500':
+          $ref: '#/components/responses/ErrorResponse'
+  /admin/zones:
+    post:
+      tags:
+        - Merchants
+      summary: Create zone
+      operationId: createZone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateZoneRequest'
+      responses:
+        '201':
+          description: Zone created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateZoneResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /admin/branches/{id}/service-zones:
+    post:
+      tags:
+        - Merchants
+      summary: Assign branch service zones
+      operationId: assignBranchServiceZones
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Branch UUID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignBranchServiceZonesRequest'
+      responses:
+        '200':
+          description: Branch service zones assigned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignBranchServiceZonesResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /admin/subscriptions:
+    post:
+      tags:
+        - Merchants
+      summary: Create subscription
+      operationId: createSubscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSubscriptionRequest'
+      responses:
+        '201':
+          description: Subscription created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateSubscriptionResponse'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /admin/branches/{id}/delivery-areas:
+    post:
+      tags:
+        - Merchants
+      summary: Create delivery area for branch
+      operationId: createDeliveryArea
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Branch UUID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDeliveryAreaRequest'
+      responses:
+        '201':
+          description: Delivery area created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateDeliveryAreaResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '402':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /admin/vat-rules:
+    post:
+      tags:
+        - Merchants
+      summary: Create VAT rule
+      operationId: createVATRule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVATRuleRequest'
+      responses:
+        '201':
+          description: VAT rule created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateVATRuleResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '402':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /owner/products:
+    post:
+      tags:
+        - Products
+      summary: Create product
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateProductResponse'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /owner/products/{id}/discounts:
+    post:
+      tags:
+        - Products
+      summary: Create product discount
+      operationId: createDiscount
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Product UUID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDiscountRequest'
+      responses:
+        '201':
+          description: Discount created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateDiscountResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /owner/products/{id}/addons:
+    post:
+      tags:
+        - Products
+      summary: Create product add-on
+      operationId: createProductAddon
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Product UUID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductAddonRequest'
+      responses:
+        '201':
+          description: Add-on created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateProductAddonResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /owner/inventory/{id}:
+    put:
+      tags:
+        - Inventory
+      summary: Set inventory stock for product
+      operationId: upsertInventoryForProduct
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Product UUID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpsertInventoryRequest'
+      responses:
+        '200':
+          description: Inventory updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpsertInventoryResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /owner/cart/items:
+    post:
+      tags:
+        - Cart
+      summary: Add item to active cart
+      operationId: createCartItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCartItemRequest'
+      responses:
+        '200':
+          description: Cart item created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateCartItemResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /owner/sessions/{id}/area:
+    post:
+      tags:
+        - Cart
+      summary: Set session area
+      operationId: setSessionArea
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Session UUID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetSessionAreaRequest'
+      responses:
+        '200':
+          description: Session area set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetSessionAreaResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '402':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /owner/delivery-availability:
+    post:
+      tags:
+        - Cart
+      summary: Check delivery availability
+      operationId: checkDeliveryAvailability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckDeliveryAvailabilityRequest'
+      responses:
+        '200':
+          description: Delivery availability checked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckDeliveryAvailabilityResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '402':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /owner/delivery-areas:
+    get:
+      tags:
+        - Cart
+      summary: List delivery areas
+      operationId: listDeliveryAreas
+      parameters:
+        - in: query
+          name: city
+          required: false
+          description: Optional city filter (case-insensitive exact match)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Delivery areas listed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeliveryAreaResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '402':
+          $ref: '#/components/responses/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/ErrorResponse'
+  /owner/orders:
+    post:
+      tags:
+        - Orders
+      summary: Create order from active cart
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '402':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /owner/orders/{id}/status:
+    patch:
+      tags:
+        - Orders
+      summary: Update order status
+      operationId: updateOrderStatus
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Order UUID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateOrderStatusRequest'
+      responses:
+        '200':
+          description: Order status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /owner/payment-methods:
+    post:
+      tags:
+        - Payments
+      summary: Create payment method
+      operationId: createPaymentMethod
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentMethodRequest'
+      responses:
+        '201':
+          description: Payment method created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentMethodResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+    get:
+      tags:
+        - Payments
+      summary: List payment methods
+      operationId: listPaymentMethods
+      responses:
+        '200':
+          description: Payment methods listed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentMethodResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+  /owner/orders/{id}/pay:
+    post:
+      tags:
+        - Payments
+      summary: Pay order
+      operationId: payOrder
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Order UUID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayOrderRequest'
+      responses:
+        '200':
+          description: Order paid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayOrderResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '402':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+  /users:
+    post:
+      tags:
+        - Users
+      summary: Create user
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/ErrorResponse'
+  /login:
+    post:
+      tags:
+        - Auth
+      summary: Login user
+      operationId: loginUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/ErrorResponse'
+  /renew-token:
+    post:
+      tags:
+        - Auth
+      summary: Renew access token
+      operationId: renewAccessToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenewTokenRequest'
+      responses:
+        '200':
+          description: Access token renewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RenewTokenResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/ErrorResponse'
+  /user/{uid}:
+    get:
+      tags:
+        - Users
+      summary: Get user by UID
+      operationId: getUserByUID
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: uid
+          required: true
+          description: User UUID
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/ErrorResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    ErrorResponse:
+      description: API error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    CreateMerchantRequest:
+      type: object
+      required:
+        - name
+        - slug
+        - domain
+        - type
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        logo:
+          type: string
+          format: uri
+        domain:
+          type: string
+        number:
+          type: string
+        address:
+          type: string
+        ntn:
+          type: string
+        type:
+          type: string
+          enum:
+            - bakery
+            - pharmacy
+            - restaurant
+    CreateMerchantResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        domain:
+          type: string
+        type:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    CreateBranchRequest:
+      type: object
+      required:
+        - merchant_id
+        - name
+        - code
+        - address
+        - latitude
+        - longitude
+      properties:
+        merchant_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        code:
+          type: string
+        address:
+          type: string
+        latitude:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+    CreateBranchResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        merchant_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        code:
+          type: string
+    CreateSubscriptionRequest:
+      type: object
+      required:
+        - merchant_id
+        - plan
+        - status
+      properties:
+        merchant_id:
+          type: string
+          format: uuid
+        plan:
+          type: string
+        status:
+          type: string
+          enum:
+            - trial
+            - active
+            - past_due
+            - suspended
+            - canceled
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+    CreateSubscriptionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        merchant_id:
+          type: string
+          format: uuid
+        plan:
+          type: string
+        status:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+    CreateAreaRequest:
+      type: object
+      required:
+        - name
+        - city
+        - polygon
+      properties:
+        name:
+          type: string
+        city:
+          type: string
+        polygon:
+          type: array
+          minItems: 3
+          items:
+            $ref: '#/components/schemas/DeliveryZonePoint'
+    CreateAreaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+        polygon:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryZonePoint'
+    AreaListItemResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+    CreateZoneRequest:
+      type: object
+      required:
+        - name
+        - city
+        - area_ids
+      properties:
+        name:
+          type: string
+        city:
+          type: string
+        area_ids:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+    CreateZoneResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+        area_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+    AssignBranchServiceZonesRequest:
+      type: object
+      required:
+        - zone_ids
+      properties:
+        zone_ids:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+    AssignBranchServiceZonesResponse:
+      type: object
+      properties:
+        branch_id:
+          type: string
+          format: uuid
+        zone_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+    SessionAreaCoordinates:
+      type: object
+      required:
+        - lat
+        - lng
+      properties:
+        lat:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+    SetSessionAreaRequest:
+      type: object
+      properties:
+        area_id:
+          type: string
+          format: uuid
+        coordinates:
+          $ref: '#/components/schemas/SessionAreaCoordinates'
+    SetSessionAreaResponse:
+      type: object
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        area_id:
+          type: string
+          format: uuid
+        resolution_source:
+          type: string
+          enum:
+            - manual
+            - coordinates
+    CheckDeliveryAvailabilityRequest:
+      type: object
+      required:
+        - session_id
+      properties:
+        session_id:
+          type: string
+          format: uuid
+    CheckDeliveryAvailabilityResponse:
+      type: object
+      properties:
+        deliverable:
+          type: boolean
+    DeliveryZonePoint:
+      type: object
+      required:
+        - lat
+        - lng
+      properties:
+        lat:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+    CreateDeliveryAreaRequest:
+      type: object
+      required:
+        - name
+        - city
+        - zones
+      properties:
+        name:
+          type: string
+        city:
+          type: string
+        zones:
+          type: array
+          minItems: 3
+          items:
+            $ref: '#/components/schemas/DeliveryZonePoint'
+    CreateDeliveryAreaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        merchant_id:
+          type: string
+          format: uuid
+        branch_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+        zones:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryZonePoint'
+        created_at:
+          type: string
+          format: date-time
+    DeliveryAreaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        branch_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+        zones:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryZonePoint'
+    CreateVATRuleRequest:
+      type: object
+      required:
+        - payment_method_type
+        - vat_percent
+      properties:
+        product_id:
+          type: string
+          format: uuid
+          nullable: true
+        payment_method_type:
+          type: string
+          enum:
+            - cash
+            - card
+        vat_percent:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100
+    CreateVATRuleResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        merchant_id:
+          type: string
+          format: uuid
+        product_id:
+          type: string
+          format: uuid
+          nullable: true
+        payment_method_type:
+          type: string
+          enum:
+            - cash
+            - card
+        vat_percent:
+          type: number
+          format: double
+        created_at:
+          type: string
+          format: date-time
+    CreateProductRequest:
+      type: object
+      required:
+        - name
+        - sku
+        - base_price
+      properties:
+        name:
+          type: string
+        sku:
+          type: string
+        base_price:
+          type: integer
+          format: int64
+        is_preorder:
+          type: boolean
+        made_to_order:
+          type: boolean
+          description: Only allowed for bakery merchants.
+        requires_prescription:
+          type: boolean
+        available_for_delivery:
+          type: boolean
+        available_for_pickup:
+          type: boolean
+    CreateProductResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        merchant_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sku:
+          type: string
+        base_price:
+          type: integer
+          format: int64
+    CreateDiscountRequest:
+      type: object
+      required:
+        - code
+        - name
+        - type
+        - value
+        - starts_at
+        - ends_at
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+            - percentage
+        value:
+          type: number
+          format: double
+          minimum: 1
+          maximum: 100
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+    CreateDiscountResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        product_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+        value:
+          type: number
+          format: double
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+    CreateProductAddonRequest:
+      type: object
+      required:
+        - name
+        - price
+      properties:
+        name:
+          type: string
+        price:
+          type: integer
+          format: int64
+    CreateProductAddonResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        product_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        price:
+          type: integer
+          format: int64
+    UpsertInventoryRequest:
+      type: object
+      required:
+        - in_stock
+      properties:
+        in_stock:
+          type: integer
+          format: int32
+          minimum: 0
+    UpsertInventoryResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        merchant_id:
+          type: string
+          format: uuid
+        product_id:
+          type: string
+          format: uuid
+        in_stock:
+          type: integer
+          format: int32
+        reserved:
+          type: integer
+          format: int32
+    CreateCartItemRequest:
+      type: object
+      required:
+        - session_id
+        - product_id
+        - quantity
+        - vat_percent
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        product_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+        vat_percent:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100
+        note:
+          type: string
+        prescription_ref:
+          type: string
+    CreateCartItemResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        cart_id:
+          type: string
+          format: uuid
+        product_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          format: int32
+        unit_price:
+          type: integer
+          format: int64
+        vat_percent:
+          type: number
+          format: double
+    CreateOrderLocation:
+      type: object
+      properties:
+        address_line:
+          type: string
+        city:
+          type: string
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+    CreateOrderRequest:
+      type: object
+      required:
+        - cart_id
+        - payment_method_id
+        - fulfillment_type
+      properties:
+        cart_id:
+          type: string
+          format: uuid
+        payment_method_id:
+          type: string
+          description: Use "cash" or a payment method UUID.
+        fulfillment_type:
+          type: string
+          enum:
+            - pickup
+            - delivery
+        location:
+          $ref: '#/components/schemas/CreateOrderLocation'
+    OrderResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        merchant_id:
+          type: string
+          format: uuid
+        cart_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - pending
+            - confirmed
+            - cancelled
+            - out_for_delivery
+            - completed
+            - refunded
+        fulfillment_type:
+          type: string
+          enum:
+            - pickup
+            - delivery
+        subtotal:
+          type: integer
+          format: int64
+        tax:
+          type: integer
+          format: int64
+        total:
+          type: integer
+          format: int64
+    UpdateOrderStatusRequest:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - pending
+            - confirmed
+            - cancelled
+            - out_for_delivery
+            - completed
+            - refunded
+    CreatePaymentMethodRequest:
+      type: object
+      required:
+        - type
+        - label
+      properties:
+        type:
+          type: string
+          enum:
+            - cash
+            - card
+        label:
+          type: string
+        is_default:
+          type: boolean
+    PaymentMethodResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Returns "cash" for default cash method, otherwise UUID string.
+        type:
+          type: string
+          enum:
+            - cash
+            - card
+        label:
+          type: string
+        is_default:
+          type: boolean
+    PayOrderRequest:
+      type: object
+      required:
+        - payment_method_id
+        - amount
+      properties:
+        payment_method_id:
+          type: string
+          description: Use "cash" or a payment method UUID.
+        amount:
+          type: integer
+          format: int64
+          minimum: 1
+    PayOrderResponse:
+      type: object
+      properties:
+        order_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - pending
+            - confirmed
+            - cancelled
+            - out_for_delivery
+            - completed
+            - refunded
+    CreateUserRequest:
+      type: object
+      required:
+        - full_name
+        - email
+        - password
+      properties:
+        full_name:
+          type: string
+          example: John Doe
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+        password:
+          type: string
+          format: password
+          example: yourSecurePassword
+    UserResponse:
+      type: object
+      properties:
+        uid:
+          type: string
+          format: uuid
+          example: eb01f6d3-b964-4bdc-be66-a40c95378480
+        full_name:
+          type: string
+          example: John Doe
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+        password:
+          type: string
+          format: password
+          example: yourSecurePassword
+    LoginResponse:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+        access_token:
+          type: string
+          example: v2.local....
+        refresh_token:
+          type: string
+          example: v2.local....
+        access_token_expires_at:
+          type: string
+          format: date-time
+        refresh_token_expires_at:
+          type: string
+          format: date-time
+    RenewTokenRequest:
+      type: object
+      required:
+        - refresh_token
+      properties:
+        refresh_token:
+          type: string
+          example: v2.local....
+    RenewTokenResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+          example: v2.local....
+        access_token_expires_at:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          example: auth/unauthorized
+        errors:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+            - type: object
+              additionalProperties: true

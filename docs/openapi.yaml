@@ -61,6 +61,105 @@ paths:
         '422':
           $ref: '#/components/responses/ErrorResponse'
 
+  /admin/areas:
+    post:
+      tags: [Merchants]
+      summary: Create area
+      operationId: createArea
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAreaRequest'
+      responses:
+        '201':
+          description: Area created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateAreaResponse'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+    get:
+      tags: [Merchants]
+      summary: List areas
+      operationId: listAreas
+      parameters:
+        - in: query
+          name: city
+          required: false
+          description: Optional city filter (case-insensitive exact match)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Areas listed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AreaListItemResponse'
+        '500':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /admin/zones:
+    post:
+      tags: [Merchants]
+      summary: Create zone
+      operationId: createZone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateZoneRequest'
+      responses:
+        '201':
+          description: Zone created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateZoneResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /admin/branches/{id}/service-zones:
+    post:
+      tags: [Merchants]
+      summary: Assign branch service zones
+      operationId: assignBranchServiceZones
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Branch UUID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignBranchServiceZonesRequest'
+      responses:
+        '200':
+          description: Branch service zones assigned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignBranchServiceZonesResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+
   /admin/subscriptions:
     post:
       tags: [Merchants]
@@ -80,6 +179,64 @@ paths:
               schema:
                 $ref: '#/components/schemas/CreateSubscriptionResponse'
         '409':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /admin/branches/{id}/delivery-areas:
+    post:
+      tags: [Merchants]
+      summary: Create delivery area for branch
+      operationId: createDeliveryArea
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Branch UUID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDeliveryAreaRequest'
+      responses:
+        '201':
+          description: Delivery area created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateDeliveryAreaResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '402':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /admin/vat-rules:
+    post:
+      tags: [Merchants]
+      summary: Create VAT rule
+      operationId: createVATRule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVATRuleRequest'
+      responses:
+        '201':
+          description: VAT rule created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateVATRuleResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '402':
           $ref: '#/components/responses/ErrorResponse'
         '422':
           $ref: '#/components/responses/ErrorResponse'
@@ -227,6 +384,92 @@ paths:
         '409':
           $ref: '#/components/responses/ErrorResponse'
         '422':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /owner/sessions/{id}/area:
+    post:
+      tags: [Cart]
+      summary: Set session area
+      operationId: setSessionArea
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Session UUID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetSessionAreaRequest'
+      responses:
+        '200':
+          description: Session area set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetSessionAreaResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '402':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /owner/delivery-availability:
+    post:
+      tags: [Cart]
+      summary: Check delivery availability
+      operationId: checkDeliveryAvailability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckDeliveryAvailabilityRequest'
+      responses:
+        '200':
+          description: Delivery availability checked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckDeliveryAvailabilityResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '402':
+          $ref: '#/components/responses/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /owner/delivery-areas:
+    get:
+      tags: [Cart]
+      summary: List delivery areas
+      operationId: listDeliveryAreas
+      parameters:
+        - in: query
+          name: city
+          required: false
+          description: Optional city filter (case-insensitive exact match)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Delivery areas listed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeliveryAreaResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '402':
+          $ref: '#/components/responses/ErrorResponse'
+        '500':
           $ref: '#/components/responses/ErrorResponse'
 
   /owner/orders:
@@ -488,7 +731,16 @@ components:
           type: string
         slug:
           type: string
+        logo:
+          type: string
+          format: uri
         domain:
+          type: string
+        number:
+          type: string
+        address:
+          type: string
+        ntn:
           type: string
         type:
           type: string
@@ -514,7 +766,7 @@ components:
 
     CreateBranchRequest:
       type: object
-      required: [merchant_id, name, code]
+      required: [merchant_id, name, code, address, latitude, longitude]
       properties:
         merchant_id:
           type: string
@@ -523,6 +775,18 @@ components:
           type: string
         code:
           type: string
+        address:
+          type: string
+        latitude:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
 
     CreateBranchResponse:
       type: object
@@ -577,22 +841,273 @@ components:
           type: string
           format: date-time
 
-    CreateProductRequest:
+    CreateAreaRequest:
       type: object
-      required: [name, sku, price, vat_percent]
+      required: [name, city, polygon]
       properties:
         name:
           type: string
-        sku:
+        city:
           type: string
-        price:
-          type: integer
-          format: int64
+        polygon:
+          type: array
+          minItems: 3
+          items:
+            $ref: '#/components/schemas/DeliveryZonePoint'
+
+    CreateAreaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+        polygon:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryZonePoint'
+
+    AreaListItemResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+
+    CreateZoneRequest:
+      type: object
+      required: [name, city, area_ids]
+      properties:
+        name:
+          type: string
+        city:
+          type: string
+        area_ids:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+
+    CreateZoneResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+        area_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    AssignBranchServiceZonesRequest:
+      type: object
+      required: [zone_ids]
+      properties:
+        zone_ids:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+
+    AssignBranchServiceZonesResponse:
+      type: object
+      properties:
+        branch_id:
+          type: string
+          format: uuid
+        zone_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    SessionAreaCoordinates:
+      type: object
+      required: [lat, lng]
+      properties:
+        lat:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+
+    SetSessionAreaRequest:
+      type: object
+      properties:
+        area_id:
+          type: string
+          format: uuid
+        coordinates:
+          $ref: '#/components/schemas/SessionAreaCoordinates'
+
+    SetSessionAreaResponse:
+      type: object
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        area_id:
+          type: string
+          format: uuid
+        resolution_source:
+          type: string
+          enum: [manual, coordinates]
+
+    CheckDeliveryAvailabilityRequest:
+      type: object
+      required: [session_id]
+      properties:
+        session_id:
+          type: string
+          format: uuid
+
+    CheckDeliveryAvailabilityResponse:
+      type: object
+      properties:
+        deliverable:
+          type: boolean
+
+    DeliveryZonePoint:
+      type: object
+      required: [lat, lng]
+      properties:
+        lat:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+
+    CreateDeliveryAreaRequest:
+      type: object
+      required: [name, city, zones]
+      properties:
+        name:
+          type: string
+        city:
+          type: string
+        zones:
+          type: array
+          minItems: 3
+          items:
+            $ref: '#/components/schemas/DeliveryZonePoint'
+
+    CreateDeliveryAreaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        merchant_id:
+          type: string
+          format: uuid
+        branch_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+        zones:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryZonePoint'
+        created_at:
+          type: string
+          format: date-time
+
+    DeliveryAreaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        branch_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+        zones:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryZonePoint'
+
+    CreateVATRuleRequest:
+      type: object
+      required: [payment_method_type, vat_percent]
+      properties:
+        product_id:
+          type: string
+          format: uuid
+          nullable: true
+        payment_method_type:
+          type: string
+          enum: [cash, card]
         vat_percent:
           type: number
           format: double
           minimum: 0
           maximum: 100
+
+    CreateVATRuleResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        merchant_id:
+          type: string
+          format: uuid
+        product_id:
+          type: string
+          format: uuid
+          nullable: true
+        payment_method_type:
+          type: string
+          enum: [cash, card]
+        vat_percent:
+          type: number
+          format: double
+        created_at:
+          type: string
+          format: date-time
+
+    CreateProductRequest:
+      type: object
+      required: [name, sku, base_price]
+      properties:
+        name:
+          type: string
+        sku:
+          type: string
+        base_price:
+          type: integer
+          format: int64
         is_preorder:
           type: boolean
         made_to_order:
@@ -618,7 +1133,7 @@ components:
           type: string
         sku:
           type: string
-        price:
+        base_price:
           type: integer
           format: int64
 
@@ -725,7 +1240,7 @@ components:
 
     CreateCartItemRequest:
       type: object
-      required: [session_id, product_id, quantity]
+      required: [session_id, product_id, quantity, vat_percent]
       properties:
         session_id:
           type: string
@@ -737,6 +1252,11 @@ components:
           type: integer
           format: int32
           minimum: 1
+        vat_percent:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100
         note:
           type: string
         prescription_ref:
@@ -760,6 +1280,9 @@ components:
         unit_price:
           type: integer
           format: int64
+        vat_percent:
+          type: number
+          format: double
 
     CreateOrderLocation:
       type: object

@@ -10,7 +10,7 @@ Name | Type
 `merchantId` | string
 `name` | string
 `sku` | string
-`price` | number
+`basePrice` | number
 
 ## Example
 
@@ -23,7 +23,7 @@ const example = {
   "merchantId": null,
   "name": null,
   "sku": null,
-  "price": null,
+  "basePrice": null,
 } satisfies CreateProductResponse
 
 console.log(example)

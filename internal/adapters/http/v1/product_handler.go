@@ -16,6 +16,7 @@ import (
 
 type CreateProductRequestDto struct {
 	Name                 string `json:"name" validate:"required"`
+	Category             string `json:"category" validate:"required"`
 	SKU                  string `json:"sku" validate:"required"`
 	BasePrice            int64  `json:"base_price" validate:"required,min=0"`
 	IsPreorder           bool   `json:"is_preorder"`
@@ -29,8 +30,23 @@ type CreateProductResponseDto struct {
 	ID         uuid.UUID `json:"id"`
 	MerchantID uuid.UUID `json:"merchant_id"`
 	Name       string    `json:"name"`
+	Category   string    `json:"category"`
 	SKU        string    `json:"sku"`
 	BasePrice  int64     `json:"base_price"`
+}
+
+type ProductResponseDto struct {
+	ID                   uuid.UUID `json:"id"`
+	MerchantID           uuid.UUID `json:"merchant_id"`
+	Name                 string    `json:"name"`
+	Category             string    `json:"category"`
+	SKU                  string    `json:"sku"`
+	BasePrice            int64     `json:"base_price"`
+	IsPreorder           bool      `json:"is_preorder"`
+	MadeToOrder          bool      `json:"made_to_order"`
+	RequiresPrescription bool      `json:"requires_prescription"`
+	AvailableForDelivery bool      `json:"available_for_delivery"`
+	AvailableForPickup   bool      `json:"available_for_pickup"`
 }
 
 func (adapter *HTTPAdapter) createProduct(w http.ResponseWriter, r *http.Request) *domainerr.DomainError {
@@ -56,6 +72,7 @@ func (adapter *HTTPAdapter) createProduct(w http.ResponseWriter, r *http.Request
 	product, serviceErr := adapter.userService.CreateProduct(r.Context(), ports.NewProduct{
 		MerchantID:           merchantCtx.MerchantID,
 		Name:                 reqDto.Name,
+		Category:             reqDto.Category,
 		Sku:                  reqDto.SKU,
 		BasePrice:            reqDto.BasePrice,
 		IsPreorder:           reqDto.IsPreorder,
@@ -72,9 +89,41 @@ func (adapter *HTTPAdapter) createProduct(w http.ResponseWriter, r *http.Request
 		ID:         product.ID,
 		MerchantID: product.MerchantID,
 		Name:       product.Name,
+		Category:   product.Category,
 		SKU:        product.Sku,
 		BasePrice:  product.BasePrice,
 	})
+}
+
+func (adapter *HTTPAdapter) listProducts(w http.ResponseWriter, r *http.Request) *domainerr.DomainError {
+	merchantCtx, merchantErr := adapter.resolveMerchantFromRequest(r)
+	if merchantErr != nil {
+		return merchantErr
+	}
+
+	products, serviceErr := adapter.userService.ListProducts(r.Context(), merchantCtx.MerchantID, r.URL.Query().Get("category"))
+	if serviceErr != nil {
+		return serviceErr
+	}
+
+	response := make([]ProductResponseDto, 0, len(products))
+	for _, product := range products {
+		response = append(response, ProductResponseDto{
+			ID:                   product.ID,
+			MerchantID:           product.MerchantID,
+			Name:                 product.Name,
+			Category:             product.Category,
+			SKU:                  product.Sku,
+			BasePrice:            product.BasePrice,
+			IsPreorder:           product.IsPreorder,
+			MadeToOrder:          product.MadeToOrder,
+			RequiresPrescription: product.RequiresPrescription,
+			AvailableForDelivery: product.AvailableForDelivery,
+			AvailableForPickup:   product.AvailableForPickup,
+		})
+	}
+
+	return httputils.Encode(w, r, http.StatusOK, response)
 }
 
 type CreateDiscountRequestDto struct {
@@ -122,7 +171,7 @@ func (adapter *HTTPAdapter) createDiscount(w http.ResponseWriter, r *http.Reques
 		return domainerr.NewDomainError(http.StatusUnprocessableEntity, domainerr.ValidationError, map[string]string{"ends_at": "must be after starts_at"}, errors.New("invalid discount dates"))
 	}
 
-	_, productErr := adapter.userService.GetProductByMerchantAndID(r.Context(), merchantCtx.MerchantID, productID)
+	_, productErr := adapter.userService.GetProductByMerchantAndProductID(r.Context(), merchantCtx.MerchantID, productID)
 	if productErr != nil {
 		return domainerr.NewDomainError(http.StatusUnauthorized, domainerr.UnauthorizedError, "invalid merchant product", productErr)
 	}
@@ -195,7 +244,7 @@ func (adapter *HTTPAdapter) createProductAddon(w http.ResponseWriter, r *http.Re
 		return httperr.MatchValidationError(validationErr)
 	}
 
-	_, productErr := adapter.userService.GetProductByMerchantAndID(r.Context(), merchantCtx.MerchantID, productID)
+	_, productErr := adapter.userService.GetProductByMerchantAndProductID(r.Context(), merchantCtx.MerchantID, productID)
 	if productErr != nil {
 		return domainerr.NewDomainError(http.StatusUnauthorized, domainerr.UnauthorizedError, "invalid merchant product", productErr)
 	}

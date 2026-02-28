@@ -21,17 +21,17 @@ INSERT INTO "vat_rule" (
     "vat_percent"
 )
 VALUES (
-    $1,
-    $2,
-    $3,
-    $4
+  $1,
+  NULLIF($2::uuid, '00000000-0000-0000-0000-000000000000'::uuid),
+  $3,
+  $4
 )
 RETURNING "id", "merchant_id", "product_id", "payment_method_type", "vat_percent", "created_at", "modified_at"
 `
 
 type CreateVATRuleParams struct {
 	MerchantID        uuid.UUID
-	ProductID         pgtype.UUID
+	ProductID         uuid.UUID
 	PaymentMethodType PaymentMethodType
 	VatPercent        pgtype.Numeric
 }
@@ -39,7 +39,7 @@ type CreateVATRuleParams struct {
 type CreateVATRuleRow struct {
 	ID                uuid.UUID
 	MerchantID        uuid.UUID
-	ProductID         pgtype.UUID
+	ProductID         uuid.UUID
 	PaymentMethodType PaymentMethodType
 	VatPercent        pgtype.Numeric
 	CreatedAt         time.Time
@@ -76,18 +76,23 @@ WHERE "merchant_id" = $1
 LIMIT 1
 `
 
+type GetDefaultVATRuleByMerchantAndPaymentParams struct {
+	MerchantID        uuid.UUID
+	PaymentMethodType PaymentMethodType
+}
+
 type GetDefaultVATRuleByMerchantAndPaymentRow struct {
 	ID                uuid.UUID
 	MerchantID        uuid.UUID
-	ProductID         pgtype.UUID
+	ProductID         uuid.UUID
 	PaymentMethodType PaymentMethodType
 	VatPercent        pgtype.Numeric
 	CreatedAt         time.Time
 	ModifiedAt        time.Time
 }
 
-func (q *Queries) GetDefaultVATRuleByMerchantAndPayment(ctx context.Context, merchantID uuid.UUID, paymentMethodType PaymentMethodType) (GetDefaultVATRuleByMerchantAndPaymentRow, error) {
-	row := q.db.QueryRow(ctx, getDefaultVATRuleByMerchantAndPayment, merchantID, paymentMethodType)
+func (q *Queries) GetDefaultVATRuleByMerchantAndPayment(ctx context.Context, arg GetDefaultVATRuleByMerchantAndPaymentParams) (GetDefaultVATRuleByMerchantAndPaymentRow, error) {
+	row := q.db.QueryRow(ctx, getDefaultVATRuleByMerchantAndPayment, arg.MerchantID, arg.PaymentMethodType)
 	var i GetDefaultVATRuleByMerchantAndPaymentRow
 	err := row.Scan(
 		&i.ID,
@@ -120,7 +125,7 @@ type GetVATRuleByMerchantProductAndPaymentParams struct {
 type GetVATRuleByMerchantProductAndPaymentRow struct {
 	ID                uuid.UUID
 	MerchantID        uuid.UUID
-	ProductID         pgtype.UUID
+	ProductID         uuid.UUID
 	PaymentMethodType PaymentMethodType
 	VatPercent        pgtype.Numeric
 	CreatedAt         time.Time

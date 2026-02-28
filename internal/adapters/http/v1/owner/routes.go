@@ -13,10 +13,14 @@ type WrapFunc func(handlerFn HandlerFunc) http.HandlerFunc
 
 type Handlers struct {
 	CreateProduct             HandlerFunc
+	ListProducts              HandlerFunc
 	CreateDiscount            HandlerFunc
 	CreateProductAddon        HandlerFunc
 	UpsertInventoryForProduct HandlerFunc
 	CreateCartItem            HandlerFunc
+	ListAreas                 HandlerFunc
+	SetSessionArea            HandlerFunc
+	CheckDeliveryAvailability HandlerFunc
 	ListDeliveryAreas         HandlerFunc
 	CreateOrder               HandlerFunc
 	UpdateOrderStatus         HandlerFunc
@@ -27,6 +31,7 @@ type Handlers struct {
 
 func RegisterRoutes(router chi.Router, wrap WrapFunc, handlers Handlers) {
 	router.Post("/products", wrap(handlers.CreateProduct))
+	router.Get("/products", wrap(handlers.ListProducts))
 	router.Post("/products/{id}/discounts", wrap(handlers.CreateDiscount))
 	router.Post("/products/{id}/addons", wrap(handlers.CreateProductAddon))
 	router.Put("/inventory/{id}", wrap(handlers.UpsertInventoryForProduct))
@@ -38,6 +43,9 @@ func RegisterRoutes(router chi.Router, wrap WrapFunc, handlers Handlers) {
 
 func RegisterPublicRoutes(router chi.Router, wrap WrapFunc, handlers Handlers) {
 	router.Post("/cart/items", wrap(handlers.CreateCartItem))
+	router.Get("/areas", wrap(handlers.ListAreas))
+	router.Post("/sessions/{id}/area", wrap(handlers.SetSessionArea))
+	router.Post("/delivery-availability", wrap(handlers.CheckDeliveryAvailability))
 	router.Get("/delivery-areas", wrap(handlers.ListDeliveryAreas))
 	router.Post("/orders", wrap(handlers.CreateOrder))
 }

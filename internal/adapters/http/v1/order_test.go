@@ -30,8 +30,9 @@ func Test_Order_CreateAndTransition_Flow(t *testing.T) {
 	restaurantDomain := restaurantSlug + ".localhost"
 	restaurantID := createMerchantForProductFlow(t, server, restaurantSlug, restaurantDomain, "restaurant")
 	createSubscriptionForProductFlow(t, server, restaurantID, restaurantDomain, "active")
-	createBranchForProductFlow(t, server, restaurantID, restaurantDomain, "RSTBR01", 24.8607, 67.0011, 8)
+	branchID := createBranchForProductFlow(t, server, restaurantID, restaurantDomain, "RSTBR01", 24.8607, 67.0011)
 	restaurantAccessToken := createAccessTokenForMerchantTest(t, server, restaurantDomain)
+	createDeliveryAreaForTest(t, server, restaurantDomain, branchID, `{"name":"Clifton","city":"Karachi","zones":[{"lat":24.8180,"lng":67.0270},{"lat":24.8180,"lng":67.0340},{"lat":24.8100,"lng":67.0340},{"lat":24.8100,"lng":67.0270}]}`, http.StatusCreated)
 
 	productID := createProductForProductFlow(t, server, restaurantDomain, restaurantAccessToken, `{"name":"Chicken Chowmein","sku":"RST-ORD-001","base_price":1200}`, http.StatusCreated)
 	seedInventoryForOrderTest(t, server, restaurantDomain, restaurantAccessToken, productID, 20)
@@ -59,7 +60,7 @@ func Test_Order_Create_ValidationAndMerchantIsolation(t *testing.T) {
 	restaurantDomain := restaurantSlug + ".localhost"
 	restaurantID := createMerchantForProductFlow(t, server, restaurantSlug, restaurantDomain, "restaurant")
 	createSubscriptionForProductFlow(t, server, restaurantID, restaurantDomain, "active")
-	createBranchForProductFlow(t, server, restaurantID, restaurantDomain, "RSTBR02", 24.8607, 67.0011, 8)
+	createBranchForProductFlow(t, server, restaurantID, restaurantDomain, "RSTBR02", 24.8607, 67.0011)
 	restaurantAccessToken := createAccessTokenForMerchantTest(t, server, restaurantDomain)
 
 	bakerySlug := "bakery-" + utils.RandomString(6)
@@ -88,7 +89,7 @@ func Test_Order_Create_GuestWithoutJWT(t *testing.T) {
 	restaurantDomain := restaurantSlug + ".localhost"
 	restaurantID := createMerchantForProductFlow(t, server, restaurantSlug, restaurantDomain, "restaurant")
 	createSubscriptionForProductFlow(t, server, restaurantID, restaurantDomain, "active")
-	createBranchForProductFlow(t, server, restaurantID, restaurantDomain, "RSTBR03", 24.8607, 67.0011, 8)
+	createBranchForProductFlow(t, server, restaurantID, restaurantDomain, "RSTBR03", 24.8607, 67.0011)
 	restaurantAccessToken := createAccessTokenForMerchantTest(t, server, restaurantDomain)
 
 	productID := createProductForProductFlow(t, server, restaurantDomain, restaurantAccessToken, `{"name":"Guest Chowmein","sku":"GST-ORD-001","base_price":1100}`, http.StatusCreated)
@@ -110,7 +111,7 @@ func Test_Order_Create_DeliveryUsesPolygonZones_WhenConfigured(t *testing.T) {
 	restaurantDomain := restaurantSlug + ".localhost"
 	restaurantID := createMerchantForProductFlow(t, server, restaurantSlug, restaurantDomain, "restaurant")
 	createSubscriptionForProductFlow(t, server, restaurantID, restaurantDomain, "active")
-	branchID := createBranchForProductFlow(t, server, restaurantID, restaurantDomain, "RSTBR04", 24.8607, 67.0011, 8)
+	branchID := createBranchForProductFlow(t, server, restaurantID, restaurantDomain, "RSTBR04", 24.8607, 67.0011)
 	restaurantAccessToken := createAccessTokenForMerchantTest(t, server, restaurantDomain)
 
 	createDeliveryAreaForTest(t, server, restaurantDomain, branchID, `{"name":"Jauhar Zone","city":"Karachi","zones":[{"lat":24.8720,"lng":67.0180},{"lat":24.8720,"lng":67.0220},{"lat":24.8680,"lng":67.0220},{"lat":24.8680,"lng":67.0180}]}`, http.StatusCreated)
@@ -125,6 +126,32 @@ func Test_Order_Create_DeliveryUsesPolygonZones_WhenConfigured(t *testing.T) {
 	outsideSessionID := createFrontendSessionIDForCartTest()
 	outsideCartID := addItemAndGetCartIDForOrderTest(t, server, restaurantDomain, "", outsideSessionID, productID, 1)
 	_, _ = createOrderForOrderTest(t, server, restaurantDomain, "", fmt.Sprintf(`{"cart_id":"%s","payment_method_id":"cash","fulfillment_type":"delivery","location":{"address_line":"Outside Zone","city":"Karachi","lat":24.8650,"lng":67.0100}}`, outsideCartID), http.StatusUnprocessableEntity)
+}
+
+func Test_Order_Create_DeliveryChecksAcrossAllKarachiZones(t *testing.T) {
+	server, err := NewHTTPAdapter(testUserService)
+	require.NoError(t, err)
+
+	restaurantSlug := "restaurant-" + utils.RandomString(6)
+	restaurantDomain := restaurantSlug + ".localhost"
+	restaurantID := createMerchantForProductFlow(t, server, restaurantSlug, restaurantDomain, "restaurant")
+	createSubscriptionForProductFlow(t, server, restaurantID, restaurantDomain, "active")
+	branchID := createBranchForProductFlow(t, server, restaurantID, restaurantDomain, "RSTBR05", 24.8607, 67.0011)
+	restaurantAccessToken := createAccessTokenForMerchantTest(t, server, restaurantDomain)
+
+	createDeliveryAreaForTest(t, server, restaurantDomain, branchID, `{"name":"Jauhar","city":"Karachi","zones":[{"lat":24.9209,"lng":67.1312},{"lat":24.9209,"lng":67.1458},{"lat":24.9082,"lng":67.1458},{"lat":24.9082,"lng":67.1312}]}`, http.StatusCreated)
+	createDeliveryAreaForTest(t, server, restaurantDomain, branchID, `{"name":"PECHS","city":"Karachi","zones":[{"lat":24.8700,"lng":67.0200},{"lat":24.8700,"lng":67.0250},{"lat":24.8660,"lng":67.0250},{"lat":24.8660,"lng":67.0200}]}`, http.StatusCreated)
+
+	productID := createProductForProductFlow(t, server, restaurantDomain, restaurantAccessToken, `{"name":"Karachi Club Sandwich","sku":"RST-ORD-004","base_price":1250}`, http.StatusCreated)
+	seedInventoryForOrderTest(t, server, restaurantDomain, restaurantAccessToken, productID, 20)
+
+	insideSecondZoneSession := createFrontendSessionIDForCartTest()
+	insideSecondZoneCartID := addItemAndGetCartIDForOrderTest(t, server, restaurantDomain, "", insideSecondZoneSession, productID, 1)
+	_, _ = createOrderForOrderTest(t, server, restaurantDomain, "", fmt.Sprintf(`{"cart_id":"%s","payment_method_id":"cash","fulfillment_type":"delivery","location":{"address_line":"PECHS Karachi","city":"Karachi","lat":24.8685,"lng":67.0220}}`, insideSecondZoneCartID), http.StatusCreated)
+
+	outsideAllZonesSession := createFrontendSessionIDForCartTest()
+	outsideAllZonesCartID := addItemAndGetCartIDForOrderTest(t, server, restaurantDomain, "", outsideAllZonesSession, productID, 1)
+	_, _ = createOrderForOrderTest(t, server, restaurantDomain, "", fmt.Sprintf(`{"cart_id":"%s","payment_method_id":"cash","fulfillment_type":"delivery","location":{"address_line":"Outside All Karachi Zones","city":"Karachi","lat":24.8900,"lng":67.0700}}`, outsideAllZonesCartID), http.StatusUnprocessableEntity)
 }
 
 func seedInventoryForOrderTest(t *testing.T, server *HTTPAdapter, host string, accessToken string, productID string, inStock int32) {

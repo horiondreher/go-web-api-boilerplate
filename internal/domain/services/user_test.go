@@ -30,9 +30,14 @@ func (fake *fakeQuerierForCreateProduct) CreateProduct(ctx context.Context, arg 
 		ID:         uuid.New(),
 		MerchantID: arg.MerchantID,
 		Name:       arg.Name,
+		Category:   "cakes",
 		Sku:        arg.Sku,
 		BasePrice:  arg.BasePrice,
 	}, nil
+}
+
+func (fake *fakeQuerierForCreateProduct) EnsureProductCategory(ctx context.Context, arg pgsqlc.EnsureProductCategoryParams) (pgsqlc.EnsureProductCategoryRow, error) {
+	return pgsqlc.EnsureProductCategoryRow{ID: uuid.New(), Name: arg.Name}, nil
 }
 
 func Test_ServiceManager_CreateProduct_MadeToOrderRule(t *testing.T) {
@@ -43,6 +48,7 @@ func Test_ServiceManager_CreateProduct_MadeToOrderRule(t *testing.T) {
 		_, err := service.CreateProduct(context.Background(), ports.NewProduct{
 			MerchantID:  uuid.New(),
 			Name:        "Chicken Karahi",
+			Category:    "main_course",
 			Sku:         "RST-KARAHI-001",
 			BasePrice:   1599,
 			MadeToOrder: true,
@@ -60,6 +66,7 @@ func Test_ServiceManager_CreateProduct_MadeToOrderRule(t *testing.T) {
 		product, err := service.CreateProduct(context.Background(), ports.NewProduct{
 			MerchantID:  uuid.New(),
 			Name:        "Chocolate Fudge Cake",
+			Category:    "cakes",
 			Sku:         "BK-CAKE-001",
 			BasePrice:   1299,
 			MadeToOrder: true,

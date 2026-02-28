@@ -6,10 +6,10 @@ INSERT INTO "vat_rule" (
     "vat_percent"
 )
 VALUES (
-    $1,
-    $2,
-    $3,
-    $4
+  sqlc.arg(merchant_id),
+  NULLIF(sqlc.arg(product_id)::uuid, '00000000-0000-0000-0000-000000000000'::uuid),
+  sqlc.arg(payment_method_type),
+  sqlc.arg(vat_percent)
 )
 RETURNING "id", "merchant_id", "product_id", "payment_method_type", "vat_percent", "created_at", "modified_at";
 

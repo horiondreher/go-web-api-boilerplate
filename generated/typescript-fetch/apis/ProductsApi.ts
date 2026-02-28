@@ -84,7 +84,7 @@ export class ProductsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
 
-        let urlPath = `/products/{id}/discounts`;
+        let urlPath = `/owner/products/{id}/discounts`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         return {
@@ -132,7 +132,7 @@ export class ProductsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
 
-        let urlPath = `/products`;
+        let urlPath = `/owner/products`;
 
         return {
             path: urlPath,
@@ -186,7 +186,7 @@ export class ProductsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
 
-        let urlPath = `/products/{id}/addons`;
+        let urlPath = `/owner/products/{id}/addons`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         return {

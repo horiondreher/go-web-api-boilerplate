@@ -19,8 +19,7 @@ INSERT INTO "branch" (
     "code",
     "address",
     "latitude",
-	"longitude",
-	"delivery_radius_km"
+	"longitude"
 )
 VALUES (
     $1,
@@ -28,33 +27,30 @@ VALUES (
     $3,
     $4,
     $5,
-	$6,
-	$7
+	$6
 )
-RETURNING "id", "merchant_id", "name", "code", "address", "latitude", "longitude", "delivery_radius_km", "created_at", "modified_at"
+RETURNING "id", "merchant_id", "name", "code", "address", "latitude", "longitude", "created_at", "modified_at"
 `
 
 type CreateBranchParams struct {
-	MerchantID       uuid.UUID
-	Name             string
-	Code             string
-	Address          string
-	Latitude         float64
-	Longitude        float64
-	DeliveryRadiusKm float64
+	MerchantID uuid.UUID
+	Name       string
+	Code       string
+	Address    string
+	Latitude   float64
+	Longitude  float64
 }
 
 type CreateBranchRow struct {
-	ID               uuid.UUID
-	MerchantID       uuid.UUID
-	Name             string
-	Code             string
-	Address          string
-	Latitude         float64
-	Longitude        float64
-	DeliveryRadiusKm float64
-	CreatedAt        time.Time
-	ModifiedAt       time.Time
+	ID         uuid.UUID
+	MerchantID uuid.UUID
+	Name       string
+	Code       string
+	Address    string
+	Latitude   float64
+	Longitude  float64
+	CreatedAt  time.Time
+	ModifiedAt time.Time
 }
 
 func (q *Queries) CreateBranch(ctx context.Context, arg CreateBranchParams) (CreateBranchRow, error) {
@@ -65,7 +61,6 @@ func (q *Queries) CreateBranch(ctx context.Context, arg CreateBranchParams) (Cre
 		arg.Address,
 		arg.Latitude,
 		arg.Longitude,
-		arg.DeliveryRadiusKm,
 	)
 	var i CreateBranchRow
 	err := row.Scan(
@@ -76,67 +71,14 @@ func (q *Queries) CreateBranch(ctx context.Context, arg CreateBranchParams) (Cre
 		&i.Address,
 		&i.Latitude,
 		&i.Longitude,
-		&i.DeliveryRadiusKm,
 		&i.CreatedAt,
 		&i.ModifiedAt,
 	)
 	return i, err
 }
 
-const listBranchesByMerchant = `-- name: ListBranchesByMerchant :many
-SELECT "id", "merchant_id", "name", "code", "address", "latitude", "longitude", "delivery_radius_km", "created_at", "modified_at"
-FROM "branch"
-WHERE "merchant_id" = $1
-  AND "deleted_at" IS NULL
-ORDER BY "created_at" ASC
-`
-
-type ListBranchesByMerchantRow struct {
-	ID               uuid.UUID
-	MerchantID       uuid.UUID
-	Name             string
-	Code             string
-	Address          string
-	Latitude         float64
-	Longitude        float64
-	DeliveryRadiusKm float64
-	CreatedAt        time.Time
-	ModifiedAt       time.Time
-}
-
-func (q *Queries) ListBranchesByMerchant(ctx context.Context, merchantID uuid.UUID) ([]ListBranchesByMerchantRow, error) {
-	rows, err := q.db.Query(ctx, listBranchesByMerchant, merchantID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []ListBranchesByMerchantRow
-	for rows.Next() {
-		var i ListBranchesByMerchantRow
-		if err := rows.Scan(
-			&i.ID,
-			&i.MerchantID,
-			&i.Name,
-			&i.Code,
-			&i.Address,
-			&i.Latitude,
-			&i.Longitude,
-			&i.DeliveryRadiusKm,
-			&i.CreatedAt,
-			&i.ModifiedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const getBranchByMerchantAndID = `-- name: GetBranchByMerchantAndID :one
-SELECT "id", "merchant_id", "name", "code", "address", "latitude", "longitude", "delivery_radius_km", "created_at", "modified_at"
+SELECT "id", "merchant_id", "name", "code", "address", "latitude", "longitude", "created_at", "modified_at"
 FROM "branch"
 WHERE "merchant_id" = $1
   AND "id" = $2
@@ -150,16 +92,15 @@ type GetBranchByMerchantAndIDParams struct {
 }
 
 type GetBranchByMerchantAndIDRow struct {
-	ID               uuid.UUID
-	MerchantID       uuid.UUID
-	Name             string
-	Code             string
-	Address          string
-	Latitude         float64
-	Longitude        float64
-	DeliveryRadiusKm float64
-	CreatedAt        time.Time
-	ModifiedAt       time.Time
+	ID         uuid.UUID
+	MerchantID uuid.UUID
+	Name       string
+	Code       string
+	Address    string
+	Latitude   float64
+	Longitude  float64
+	CreatedAt  time.Time
+	ModifiedAt time.Time
 }
 
 func (q *Queries) GetBranchByMerchantAndID(ctx context.Context, arg GetBranchByMerchantAndIDParams) (GetBranchByMerchantAndIDRow, error) {
@@ -173,9 +114,58 @@ func (q *Queries) GetBranchByMerchantAndID(ctx context.Context, arg GetBranchByM
 		&i.Address,
 		&i.Latitude,
 		&i.Longitude,
-		&i.DeliveryRadiusKm,
 		&i.CreatedAt,
 		&i.ModifiedAt,
 	)
 	return i, err
+}
+
+const listBranchesByMerchant = `-- name: ListBranchesByMerchant :many
+SELECT "id", "merchant_id", "name", "code", "address", "latitude", "longitude", "created_at", "modified_at"
+FROM "branch"
+WHERE "merchant_id" = $1
+  AND "deleted_at" IS NULL
+ORDER BY "created_at" ASC
+`
+
+type ListBranchesByMerchantRow struct {
+	ID         uuid.UUID
+	MerchantID uuid.UUID
+	Name       string
+	Code       string
+	Address    string
+	Latitude   float64
+	Longitude  float64
+	CreatedAt  time.Time
+	ModifiedAt time.Time
+}
+
+func (q *Queries) ListBranchesByMerchant(ctx context.Context, merchantID uuid.UUID) ([]ListBranchesByMerchantRow, error) {
+	rows, err := q.db.Query(ctx, listBranchesByMerchant, merchantID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListBranchesByMerchantRow{}
+	for rows.Next() {
+		var i ListBranchesByMerchantRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.MerchantID,
+			&i.Name,
+			&i.Code,
+			&i.Address,
+			&i.Latitude,
+			&i.Longitude,
+			&i.CreatedAt,
+			&i.ModifiedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

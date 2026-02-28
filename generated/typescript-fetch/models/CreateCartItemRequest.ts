@@ -24,7 +24,7 @@ export interface CreateCartItemRequest {
      * @type {string}
      * @memberof CreateCartItemRequest
      */
-    userUid: string;
+    sessionId: string;
     /**
      * 
      * @type {string}
@@ -37,6 +37,12 @@ export interface CreateCartItemRequest {
      * @memberof CreateCartItemRequest
      */
     quantity: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof CreateCartItemRequest
+     */
+    vatPercent: number;
     /**
      * 
      * @type {string}
@@ -55,9 +61,10 @@ export interface CreateCartItemRequest {
  * Check if a given object implements the CreateCartItemRequest interface.
  */
 export function instanceOfCreateCartItemRequest(value: object): value is CreateCartItemRequest {
-    if (!('userUid' in value) || value['userUid'] === undefined) return false;
+    if (!('sessionId' in value) || value['sessionId'] === undefined) return false;
     if (!('productId' in value) || value['productId'] === undefined) return false;
     if (!('quantity' in value) || value['quantity'] === undefined) return false;
+    if (!('vatPercent' in value) || value['vatPercent'] === undefined) return false;
     return true;
 }
 
@@ -71,9 +78,10 @@ export function CreateCartItemRequestFromJSONTyped(json: any, ignoreDiscriminato
     }
     return {
         
-        'userUid': json['user_uid'],
+        'sessionId': json['session_id'],
         'productId': json['product_id'],
         'quantity': json['quantity'],
+        'vatPercent': json['vat_percent'],
         'note': json['note'] == null ? undefined : json['note'],
         'prescriptionRef': json['prescription_ref'] == null ? undefined : json['prescription_ref'],
     };
@@ -90,9 +98,10 @@ export function CreateCartItemRequestToJSONTyped(value?: CreateCartItemRequest |
 
     return {
         
-        'user_uid': value['userUid'],
+        'session_id': value['sessionId'],
         'product_id': value['productId'],
         'quantity': value['quantity'],
+        'vat_percent': value['vatPercent'],
         'note': value['note'],
         'prescription_ref': value['prescriptionRef'],
     };

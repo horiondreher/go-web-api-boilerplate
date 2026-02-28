@@ -4,7 +4,7 @@ All URIs are relative to *http://localhost:8080/api/v1*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**upsertInventoryForProduct**](InventoryApi.md#upsertinventoryforproduct) | **PUT** /inventory/{id} | Set inventory stock for product |
+| [**upsertInventoryForProduct**](InventoryApi.md#upsertinventoryforproduct) | **PUT** /owner/inventory/{id} | Set inventory stock for product |
 
 
 

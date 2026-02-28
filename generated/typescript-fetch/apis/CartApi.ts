@@ -15,27 +15,102 @@
 
 import * as runtime from '../runtime';
 import type {
+  CheckDeliveryAvailabilityRequest,
+  CheckDeliveryAvailabilityResponse,
   CreateCartItemRequest,
   CreateCartItemResponse,
+  DeliveryAreaResponse,
   ErrorResponse,
+  SetSessionAreaRequest,
+  SetSessionAreaResponse,
 } from '../models/index';
 import {
+    CheckDeliveryAvailabilityRequestFromJSON,
+    CheckDeliveryAvailabilityRequestToJSON,
+    CheckDeliveryAvailabilityResponseFromJSON,
+    CheckDeliveryAvailabilityResponseToJSON,
     CreateCartItemRequestFromJSON,
     CreateCartItemRequestToJSON,
     CreateCartItemResponseFromJSON,
     CreateCartItemResponseToJSON,
+    DeliveryAreaResponseFromJSON,
+    DeliveryAreaResponseToJSON,
     ErrorResponseFromJSON,
     ErrorResponseToJSON,
+    SetSessionAreaRequestFromJSON,
+    SetSessionAreaRequestToJSON,
+    SetSessionAreaResponseFromJSON,
+    SetSessionAreaResponseToJSON,
 } from '../models/index';
+
+export interface CheckDeliveryAvailabilityOperationRequest {
+    checkDeliveryAvailabilityRequest: CheckDeliveryAvailabilityRequest;
+}
 
 export interface CreateCartItemOperationRequest {
     createCartItemRequest: CreateCartItemRequest;
+}
+
+export interface ListDeliveryAreasRequest {
+    city?: string;
+}
+
+export interface SetSessionAreaOperationRequest {
+    id: string;
+    setSessionAreaRequest: SetSessionAreaRequest;
 }
 
 /**
  * 
  */
 export class CartApi extends runtime.BaseAPI {
+
+    /**
+     * Creates request options for checkDeliveryAvailability without sending the request
+     */
+    async checkDeliveryAvailabilityRequestOpts(requestParameters: CheckDeliveryAvailabilityOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['checkDeliveryAvailabilityRequest'] == null) {
+            throw new runtime.RequiredError(
+                'checkDeliveryAvailabilityRequest',
+                'Required parameter "checkDeliveryAvailabilityRequest" was null or undefined when calling checkDeliveryAvailability().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/owner/delivery-availability`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CheckDeliveryAvailabilityRequestToJSON(requestParameters['checkDeliveryAvailabilityRequest']),
+        };
+    }
+
+    /**
+     * Check delivery availability
+     */
+    async checkDeliveryAvailabilityRaw(requestParameters: CheckDeliveryAvailabilityOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CheckDeliveryAvailabilityResponse>> {
+        const requestOptions = await this.checkDeliveryAvailabilityRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CheckDeliveryAvailabilityResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Check delivery availability
+     */
+    async checkDeliveryAvailability(requestParameters: CheckDeliveryAvailabilityOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CheckDeliveryAvailabilityResponse> {
+        const response = await this.checkDeliveryAvailabilityRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Creates request options for createCartItem without sending the request
@@ -55,7 +130,7 @@ export class CartApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
 
-        let urlPath = `/cart/items`;
+        let urlPath = `/owner/cart/items`;
 
         return {
             path: urlPath,
@@ -81,6 +156,102 @@ export class CartApi extends runtime.BaseAPI {
      */
     async createCartItem(requestParameters: CreateCartItemOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateCartItemResponse> {
         const response = await this.createCartItemRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listDeliveryAreas without sending the request
+     */
+    async listDeliveryAreasRequestOpts(requestParameters: ListDeliveryAreasRequest): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        if (requestParameters['city'] != null) {
+            queryParameters['city'] = requestParameters['city'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/owner/delivery-areas`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * List delivery areas
+     */
+    async listDeliveryAreasRaw(requestParameters: ListDeliveryAreasRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<DeliveryAreaResponse>>> {
+        const requestOptions = await this.listDeliveryAreasRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(DeliveryAreaResponseFromJSON));
+    }
+
+    /**
+     * List delivery areas
+     */
+    async listDeliveryAreas(requestParameters: ListDeliveryAreasRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<DeliveryAreaResponse>> {
+        const response = await this.listDeliveryAreasRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for setSessionArea without sending the request
+     */
+    async setSessionAreaRequestOpts(requestParameters: SetSessionAreaOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling setSessionArea().'
+            );
+        }
+
+        if (requestParameters['setSessionAreaRequest'] == null) {
+            throw new runtime.RequiredError(
+                'setSessionAreaRequest',
+                'Required parameter "setSessionAreaRequest" was null or undefined when calling setSessionArea().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/owner/sessions/{id}/area`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SetSessionAreaRequestToJSON(requestParameters['setSessionAreaRequest']),
+        };
+    }
+
+    /**
+     * Set session area
+     */
+    async setSessionAreaRaw(requestParameters: SetSessionAreaOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SetSessionAreaResponse>> {
+        const requestOptions = await this.setSessionAreaRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SetSessionAreaResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Set session area
+     */
+    async setSessionArea(requestParameters: SetSessionAreaOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SetSessionAreaResponse> {
+        const response = await this.setSessionAreaRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

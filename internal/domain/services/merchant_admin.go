@@ -11,8 +11,8 @@ import (
 	"github.com/horiondreher/go-web-api-boilerplate/internal/adapters/pgsqlc"
 	"github.com/horiondreher/go-web-api-boilerplate/internal/domain/domainerr"
 	"github.com/horiondreher/go-web-api-boilerplate/internal/domain/ports"
+	"github.com/horiondreher/go-web-api-boilerplate/internal/geo"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 func (service *ServiceManager) CreateMerchant(ctx context.Context, merchant ports.NewMerchant) (pgsqlc.CreateMerchantRow, *domainerr.DomainError) {
@@ -34,22 +34,13 @@ func (service *ServiceManager) CreateMerchant(ctx context.Context, merchant port
 }
 
 func (service *ServiceManager) CreateBranch(ctx context.Context, branch ports.NewBranch) (pgsqlc.CreateBranchRow, *domainerr.DomainError) {
-	deliveryRadiusKM := branch.DeliveryRadiusKM
-	if deliveryRadiusKM == 0 {
-		deliveryRadiusKM = 5
-	}
-	if deliveryRadiusKM <= 0 || deliveryRadiusKM > 50 {
-		return pgsqlc.CreateBranchRow{}, domainerr.NewDomainError(http.StatusUnprocessableEntity, domainerr.ValidationError, map[string]string{"delivery_radius_km": "must be greater than 0 and less than or equal to 50"}, errors.New("invalid delivery radius"))
-	}
-
 	createdBranch, err := service.store.CreateBranch(ctx, pgsqlc.CreateBranchParams{
-		MerchantID:       branch.MerchantID,
-		Name:             branch.Name,
-		Code:             branch.Code,
-		Address:          branch.Address,
-		Latitude:         branch.Latitude,
-		Longitude:        branch.Longitude,
-		DeliveryRadiusKm: deliveryRadiusKM,
+		MerchantID: branch.MerchantID,
+		Name:       branch.Name,
+		Code:       branch.Code,
+		Address:    branch.Address,
+		Latitude:   branch.Latitude,
+		Longitude:  branch.Longitude,
 	})
 	if err != nil {
 		return pgsqlc.CreateBranchRow{}, domainerr.MatchPostgresError(err)
@@ -84,15 +75,21 @@ func (service *ServiceManager) CreateDeliveryArea(ctx context.Context, area port
 		return pgsqlc.CreateDeliveryAreaRow{}, domainerr.NewDomainError(http.StatusUnprocessableEntity, domainerr.ValidationError, map[string]string{"zones": "must include at least 3 points"}, errors.New("invalid zone points"))
 	}
 
-	polygon := make([]ports.DeliveryZonePoint, 0, len(area.Polygon))
+	polygonPoints := make([]geo.Point, 0, len(area.Polygon))
 	for _, point := range area.Polygon {
-		if point.Lat < -90 || point.Lat > 90 || point.Lng < -180 || point.Lng > 180 {
+		candidate := geo.Point{Lat: point.Lat, Lng: point.Lng}
+		if !geo.IsValidPoint(candidate) {
 			return pgsqlc.CreateDeliveryAreaRow{}, domainerr.NewDomainError(http.StatusUnprocessableEntity, domainerr.ValidationError, map[string]string{"zones": "contains invalid coordinates"}, errors.New("invalid zone coordinates"))
 		}
-		polygon = append(polygon, ports.DeliveryZonePoint{Lat: point.Lat, Lng: point.Lng})
+		polygonPoints = append(polygonPoints, candidate)
 	}
 
-	polygonPointsJSON, marshalErr := json.Marshal(polygon)
+	polygon, polygonErr := geo.NewPolygon(polygonPoints)
+	if polygonErr != nil {
+		return pgsqlc.CreateDeliveryAreaRow{}, domainerr.NewDomainError(http.StatusUnprocessableEntity, domainerr.ValidationError, map[string]string{"zones": "invalid polygon shape"}, polygonErr)
+	}
+
+	polygonPointsJSON, marshalErr := json.Marshal(polygon.Points())
 	if marshalErr != nil {
 		return pgsqlc.CreateDeliveryAreaRow{}, domainerr.NewDomainError(http.StatusInternalServerError, domainerr.InternalError, "failed to encode polygon", marshalErr)
 	}
@@ -131,13 +128,13 @@ func (service *ServiceManager) CreateVATRule(ctx context.Context, rule ports.New
 		return pgsqlc.CreateVATRuleRow{}, vatErr
 	}
 
-	productID := pgtype.UUID{}
+	productID := uuid.Nil
 	if rule.ProductID != nil {
 		_, productErr := service.store.GetProductByMerchantAndID(ctx, pgsqlc.GetProductByMerchantAndIDParams{MerchantID: rule.MerchantID, ID: *rule.ProductID})
 		if productErr != nil {
 			return pgsqlc.CreateVATRuleRow{}, domainerr.NewDomainError(http.StatusUnauthorized, domainerr.UnauthorizedError, "invalid merchant product", productErr)
 		}
-		productID = pgtype.UUID{Bytes: *rule.ProductID, Valid: true}
+		productID = *rule.ProductID
 	}
 
 	createdRule, err := service.store.CreateVATRule(ctx, pgsqlc.CreateVATRuleParams{

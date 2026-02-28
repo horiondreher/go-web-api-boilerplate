@@ -9,6 +9,9 @@ Name | Type
 `merchantId` | string
 `name` | string
 `code` | string
+`address` | string
+`latitude` | number
+`longitude` | number
 
 ## Example
 
@@ -20,6 +23,9 @@ const example = {
   "merchantId": null,
   "name": null,
   "code": null,
+  "address": null,
+  "latitude": null,
+  "longitude": null,
 } satisfies CreateBranchRequest
 
 console.log(example)

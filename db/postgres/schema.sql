@@ -1,22 +1,6 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-LIMIT 1;  AND "deleted_at" IS NULL  AND "payment_method_type" = $2  AND "product_id" IS NULLWHERE "merchant_id" = $1FROM "vat_rule"SELECT "id", "merchant_id", "product_id", "payment_method_type", "vat_percent", "created_at", "modified_at"-- name: GetDefaultVATRuleByMerchantAndPayment :oneLIMIT 1;  AND "deleted_at" IS NULL  AND "payment_method_type" = $3  AND "product_id" = $2WHERE "merchant_id" = $1FROM "vat_rule"-- =====================================================
+-- =====================================================
 -- ENUM TYPES
 -- =====================================================
 
@@ -57,14 +41,12 @@ CREATE TABLE "branch" (
     "address" VARCHAR(1024) NOT NULL,
     "latitude" DOUBLE PRECISION NOT NULL,
     "longitude" DOUBLE PRECISION NOT NULL,
-    "delivery_radius_km" DOUBLE PRECISION NOT NULL DEFAULT 5,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "modified_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted_at" TIMESTAMPTZ,
     CONSTRAINT "fk_branch_merchant" FOREIGN KEY ("merchant_id") REFERENCES "merchant" ("id") ON DELETE CASCADE,
     CONSTRAINT "chk_branch_latitude" CHECK ("latitude" >= -90 AND "latitude" <= 90),
-    CONSTRAINT "chk_branch_longitude" CHECK ("longitude" >= -180 AND "longitude" <= 180),
-    CONSTRAINT "chk_branch_delivery_radius_km" CHECK ("delivery_radius_km" > 0 AND "delivery_radius_km" <= 50)
+    CONSTRAINT "chk_branch_longitude" CHECK ("longitude" >= -180 AND "longitude" <= 180)
 );
 
 CREATE TABLE "delivery_area" (
@@ -83,10 +65,63 @@ CREATE TABLE "delivery_area" (
 
 CREATE TABLE "zones" (
     "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    "merchant_id" UUID NOT NULL,
     "name" VARCHAR(150) NOT NULL,
+    "city" VARCHAR(100) NOT NULL,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "modified_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "deleted_at" TIMESTAMPTZ,
+    CONSTRAINT "fk_zones_merchant" FOREIGN KEY ("merchant_id") REFERENCES "merchant" ("id") ON DELETE CASCADE
+);
+
+CREATE TABLE "area" (
+    "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    "name" VARCHAR(150) NOT NULL,
+    "city" VARCHAR(100) NOT NULL,
+    "polygon_points" JSONB NOT NULL DEFAULT '[]'::jsonb,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "modified_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted_at" TIMESTAMPTZ
+);
+
+CREATE TABLE "zone_area" (
+    "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    "merchant_id" UUID NOT NULL,
+    "zone_id" UUID NOT NULL,
+    "area_id" UUID NOT NULL,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "modified_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "deleted_at" TIMESTAMPTZ,
+    CONSTRAINT "fk_zone_area_merchant" FOREIGN KEY ("merchant_id") REFERENCES "merchant" ("id") ON DELETE CASCADE,
+    CONSTRAINT "fk_zone_area_zone" FOREIGN KEY ("zone_id") REFERENCES "zones" ("id") ON DELETE CASCADE,
+    CONSTRAINT "fk_zone_area_area" FOREIGN KEY ("area_id") REFERENCES "area" ("id") ON DELETE CASCADE
+);
+
+CREATE TABLE "branch_service_zone" (
+    "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    "merchant_id" UUID NOT NULL,
+    "branch_id" UUID NOT NULL,
+    "zone_id" UUID NOT NULL,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "modified_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "deleted_at" TIMESTAMPTZ,
+    CONSTRAINT "fk_branch_service_zone_merchant" FOREIGN KEY ("merchant_id") REFERENCES "merchant" ("id") ON DELETE CASCADE,
+    CONSTRAINT "fk_branch_service_zone_branch" FOREIGN KEY ("branch_id") REFERENCES "branch" ("id") ON DELETE CASCADE,
+    CONSTRAINT "fk_branch_service_zone_zone" FOREIGN KEY ("zone_id") REFERENCES "zones" ("id") ON DELETE CASCADE
+);
+
+CREATE TABLE "session_area" (
+    "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    "merchant_id" UUID NOT NULL,
+    "session_id" UUID NOT NULL,
+    "area_id" UUID NOT NULL,
+    "resolution_source" VARCHAR(20) NOT NULL,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "modified_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "deleted_at" TIMESTAMPTZ,
+    CONSTRAINT "fk_session_area_merchant" FOREIGN KEY ("merchant_id") REFERENCES "merchant" ("id") ON DELETE CASCADE,
+    CONSTRAINT "fk_session_area_area" FOREIGN KEY ("area_id") REFERENCES "area" ("id") ON DELETE CASCADE,
+    CONSTRAINT "chk_session_area_source" CHECK ("resolution_source" IN ('manual', 'coordinates'))
 );
 
 CREATE TABLE "user" (
@@ -141,10 +176,21 @@ CREATE TABLE "subscription" (
     CONSTRAINT "chk_subscription_dates" CHECK ("starts_at" < "ends_at")
 );
 
+CREATE TABLE "category" (
+    "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    "merchant_id" UUID NOT NULL,
+    "name" VARCHAR(100) NOT NULL,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "modified_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "deleted_at" TIMESTAMPTZ,
+    CONSTRAINT "fk_category_merchant" FOREIGN KEY ("merchant_id") REFERENCES "merchant" ("id") ON DELETE CASCADE
+);
+
 CREATE TABLE "product" (
     "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     "merchant_id" UUID NOT NULL,
     "name" VARCHAR(255) NOT NULL,
+    "category_id" UUID NOT NULL,
     "sku" VARCHAR(100) NOT NULL,
     "base_price" BIGINT NOT NULL,
     "is_preorder" BOOLEAN NOT NULL DEFAULT FALSE,
@@ -156,6 +202,7 @@ CREATE TABLE "product" (
     "modified_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted_at" TIMESTAMPTZ,
     CONSTRAINT "fk_product_merchant" FOREIGN KEY ("merchant_id") REFERENCES "merchant" ("id") ON DELETE CASCADE,
+    CONSTRAINT "fk_product_category" FOREIGN KEY ("category_id") REFERENCES "category" ("id") ON DELETE RESTRICT,
     CONSTRAINT "chk_product_base_price" CHECK ("base_price" >= 0)
 );
 
@@ -221,18 +268,6 @@ CREATE TABLE "cart_item" (
     CONSTRAINT "chk_cart_item_quantity" CHECK ("quantity" > 0),
     CONSTRAINT "chk_cart_item_unit_price" CHECK ("unit_price" >= 0),
     CONSTRAINT "chk_cart_item_vat_percent" CHECK ("vat_percent" >= 0 AND "vat_percent" <= 100)
-);
-
-CREATE TABLE "cart_item_addon" (
-    "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    "merchant_id" UUID NOT NULL,
-    "cart_item_id" UUID NOT NULL,
-    "addon_id" UUID NOT NULL,
-    "quantity" INTEGER NOT NULL DEFAULT 1,
-    CONSTRAINT "fk_cart_item_addon_merchant" FOREIGN KEY ("merchant_id") REFERENCES "merchant" ("id") ON DELETE CASCADE,
-    CONSTRAINT "fk_cart_item_addon_cart_item" FOREIGN KEY ("cart_item_id") REFERENCES "cart_item" ("id") ON DELETE CASCADE,
-    CONSTRAINT "fk_cart_item_addon_addon" FOREIGN KEY ("addon_id") REFERENCES "product_addon" ("id") ON DELETE RESTRICT,
-    CONSTRAINT "chk_cart_item_addon_quantity" CHECK ("quantity" > 0)
 );
 
 CREATE TABLE "inventory" (
@@ -344,12 +379,29 @@ CREATE TABLE "order_item" (
 CREATE UNIQUE INDEX "ux_branch_merchant_code_active" ON "branch" ("merchant_id", "code") WHERE "deleted_at" IS NULL;
 CREATE UNIQUE INDEX "ux_delivery_area_branch_name_active" ON "delivery_area" ("branch_id", "name") WHERE "deleted_at" IS NULL;
 CREATE INDEX "ix_delivery_area_merchant_id" ON "delivery_area" ("merchant_id");
+CREATE UNIQUE INDEX "ux_area_city_name_active" ON "area" ("city", "name") WHERE "deleted_at" IS NULL;
+CREATE INDEX "ix_area_city" ON "area" ("city");
+CREATE UNIQUE INDEX "ux_zones_merchant_city_name_active" ON "zones" ("merchant_id", "city", "name") WHERE "deleted_at" IS NULL;
+CREATE INDEX "ix_zones_merchant_id" ON "zones" ("merchant_id");
+CREATE UNIQUE INDEX "ux_zone_area_active" ON "zone_area" ("zone_id", "area_id") WHERE "deleted_at" IS NULL;
+CREATE INDEX "ix_zone_area_merchant_id" ON "zone_area" ("merchant_id");
+CREATE INDEX "ix_zone_area_zone_id" ON "zone_area" ("zone_id");
+CREATE INDEX "ix_zone_area_area_id" ON "zone_area" ("area_id");
+CREATE UNIQUE INDEX "ux_branch_service_zone_active" ON "branch_service_zone" ("branch_id", "zone_id") WHERE "deleted_at" IS NULL;
+CREATE INDEX "ix_branch_service_zone_merchant_id" ON "branch_service_zone" ("merchant_id");
+CREATE INDEX "ix_branch_service_zone_branch_id" ON "branch_service_zone" ("branch_id");
+CREATE INDEX "ix_branch_service_zone_zone_id" ON "branch_service_zone" ("zone_id");
+CREATE UNIQUE INDEX "ux_session_area_merchant_session_active" ON "session_area" ("merchant_id", "session_id") WHERE "deleted_at" IS NULL;
+CREATE INDEX "ix_session_area_area_id" ON "session_area" ("area_id");
 CREATE INDEX "ix_user_merchant_id" ON "user" ("merchant_id");
 CREATE INDEX "ix_session_merchant_id" ON "session" ("merchant_id");
 CREATE UNIQUE INDEX "ux_subscription_one_open_per_merchant"
     ON "subscription" ("merchant_id")
     WHERE "deleted_at" IS NULL AND "status" IN ('trial', 'active');
+CREATE UNIQUE INDEX "ux_category_merchant_name_active" ON "category" ("merchant_id", "name") WHERE "deleted_at" IS NULL;
 CREATE UNIQUE INDEX "ux_product_merchant_sku_active" ON "product" ("merchant_id", "sku") WHERE "deleted_at" IS NULL;
+CREATE INDEX "ix_product_category_id" ON "product" ("category_id");
+CREATE INDEX "ix_product_merchant_category_active" ON "product" ("merchant_id", "category_id") WHERE "deleted_at" IS NULL;
 CREATE UNIQUE INDEX "ux_discount_merchant_code_active" ON "discount" ("merchant_id", "code") WHERE "deleted_at" IS NULL;
 CREATE UNIQUE INDEX "ux_cart_merchant_session_active" ON "cart" ("merchant_id", "session_id") WHERE "is_active" = TRUE;
 CREATE UNIQUE INDEX "ux_inventory_merchant_product" ON "inventory" ("merchant_id", "product_id");
@@ -364,11 +416,3 @@ CREATE UNIQUE INDEX "ux_payment_method_default_per_merchant_active"
     WHERE "is_default" = TRUE AND "deleted_at" IS NULL;
 CREATE INDEX "ix_order_merchant_status" ON "order" ("merchant_id", "status");
 CREATE INDEX "ix_order_item_order_id" ON "order_item" ("order_id");
-
--- =====================================================
--- SEED DATA
--- =====================================================
-
-INSERT INTO "merchant" ("name", "slug", "domain", "type")
-SELECT 'Default Merchant', 'default', 'default.localhost', 'bakery'
-WHERE NOT EXISTS (SELECT 1 FROM "merchant" WHERE "slug" = 'default');

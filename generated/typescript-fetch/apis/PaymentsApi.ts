@@ -66,7 +66,7 @@ export class PaymentsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
 
-        let urlPath = `/payment-methods`;
+        let urlPath = `/owner/payment-methods`;
 
         return {
             path: urlPath,
@@ -104,7 +104,7 @@ export class PaymentsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
 
-        let urlPath = `/payment-methods`;
+        let urlPath = `/owner/payment-methods`;
 
         return {
             path: urlPath,
@@ -157,7 +157,7 @@ export class PaymentsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
 
-        let urlPath = `/orders/{id}/pay`;
+        let urlPath = `/owner/orders/{id}/pay`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         return {

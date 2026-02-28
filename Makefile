@@ -31,8 +31,11 @@ openapi-ui:
 openapi-check:
 	docker run --rm -v $(CURDIR):/local openapitools/openapi-generator-cli validate -i /local/docs/openapi.yaml
 
+openapi-generate-spec:
+	docker run --rm -v $(CURDIR):/local redocly/cli bundle /local/docs/openapi.yaml --output /local/docs/openapi.generated.yaml
+
 openapi-generate-client:
 	docker run --rm -v $(CURDIR):/local openapitools/openapi-generator-cli generate -i /local/docs/openapi.yaml -g typescript-fetch -o /local/generated/typescript-fetch
 
 .PHONY:
-	run build test sqlc migrateup migrateup1 migratedown migratedown1 new_migration openapi-ui openapi-check openapi-generate-client
+	run build test sqlc migrateup migrateup1 migratedown migratedown1 new_migration openapi-ui openapi-check openapi-generate-spec openapi-generate-client

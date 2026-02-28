@@ -12,14 +12,10 @@ import (
 	"github.com/horiondreher/go-web-api-boilerplate/internal/adapters/pgsqlc"
 	"github.com/horiondreher/go-web-api-boilerplate/internal/domain/domainerr"
 	"github.com/horiondreher/go-web-api-boilerplate/internal/domain/ports"
+	"github.com/horiondreher/go-web-api-boilerplate/internal/geo"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 )
-
-type deliveryZonePoint struct {
-	Lat float64 `json:"lat"`
-	Lng float64 `json:"lng"`
-}
 
 func (service *ServiceManager) CreateOrder(ctx context.Context, order ports.NewOrder) (pgsqlc.CreateOrderRow, *domainerr.DomainError) {
 	fulfillmentType := pgsqlc.FulfillmentType(order.FulfillmentType)
@@ -31,7 +27,7 @@ func (service *ServiceManager) CreateOrder(ctx context.Context, order ports.NewO
 	deliveryCity := pgtype.Text{}
 	deliveryLat := pgtype.Numeric{}
 	deliveryLng := pgtype.Numeric{}
-	branchID := pgtype.UUID{}
+	branchID := uuid.Nil
 	paymentMethodType, paymentTypeErr := service.resolvePaymentMethodTypeForOrder(ctx, order.MerchantID, order.PaymentMethodRef)
 	if paymentTypeErr != nil {
 		return pgsqlc.CreateOrderRow{}, paymentTypeErr
@@ -188,7 +184,10 @@ func (service *ServiceManager) resolveVATPercentForOrderItem(ctx context.Context
 		return 0, domainerr.MatchPostgresError(productRuleErr)
 	}
 
-	defaultRule, defaultRuleErr := service.store.GetDefaultVATRuleByMerchantAndPayment(ctx, merchantID, paymentMethodType)
+	defaultRule, defaultRuleErr := service.store.GetDefaultVATRuleByMerchantAndPayment(ctx, pgsqlc.GetDefaultVATRuleByMerchantAndPaymentParams{
+		MerchantID:        merchantID,
+		PaymentMethodType: paymentMethodType,
+	})
 	if defaultRuleErr == nil {
 		vatPercent, vatErr := numericToFloat64InService(defaultRule.VatPercent)
 		if vatErr != nil {
@@ -207,54 +206,50 @@ func (service *ServiceManager) resolveVATPercentForOrderItem(ctx context.Context
 	return vatPercent, nil
 }
 
-func (service *ServiceManager) resolveDeliveryBranchID(ctx context.Context, merchantID uuid.UUID, lat float64, lng float64) (pgtype.UUID, *domainerr.DomainError) {
+func (service *ServiceManager) resolveDeliveryBranchID(ctx context.Context, merchantID uuid.UUID, lat float64, lng float64) (uuid.UUID, *domainerr.DomainError) {
 	branches, branchErr := service.store.ListBranchesByMerchant(ctx, merchantID)
 	if branchErr != nil {
-		return pgtype.UUID{}, domainerr.MatchPostgresError(branchErr)
+		return uuid.Nil, domainerr.MatchPostgresError(branchErr)
 	}
 	if len(branches) == 0 {
-		return pgtype.UUID{}, domainerr.NewDomainError(http.StatusUnprocessableEntity, domainerr.ValidationError, map[string]string{"location": "outside service area"}, errors.New("no branches configured"))
+		return uuid.Nil, domainerr.NewDomainError(http.StatusUnprocessableEntity, domainerr.ValidationError, map[string]string{"location": "outside service area"}, errors.New("no branches configured"))
 	}
 
 	deliveryAreas, deliveryAreaErr := service.store.ListDeliveryAreasByMerchant(ctx, merchantID)
 	if deliveryAreaErr != nil {
-		return pgtype.UUID{}, domainerr.MatchPostgresError(deliveryAreaErr)
+		return uuid.Nil, domainerr.MatchPostgresError(deliveryAreaErr)
 	}
 
-	branchPolygons := make(map[uuid.UUID][][]deliveryZonePoint)
+	branchPolygons := make(map[uuid.UUID][]geo.Polygon)
 	for _, area := range deliveryAreas {
 		if len(area.PolygonPoints) == 0 {
 			continue
 		}
 
-		points := make([]deliveryZonePoint, 0)
+		points := make([]geo.Point, 0)
 		if err := json.Unmarshal(area.PolygonPoints, &points); err != nil {
-			return pgtype.UUID{}, domainerr.NewDomainError(http.StatusInternalServerError, domainerr.InternalError, "invalid delivery area polygon", err)
-		}
-		if len(points) < 3 {
-			continue
+			return uuid.Nil, domainerr.NewDomainError(http.StatusInternalServerError, domainerr.InternalError, "invalid delivery area polygon", err)
 		}
 
-		branchPolygons[area.BranchID] = append(branchPolygons[area.BranchID], points)
+		polygon, polygonErr := geo.NewPolygon(points)
+		if polygonErr != nil {
+			return uuid.Nil, domainerr.NewDomainError(http.StatusInternalServerError, domainerr.InternalError, "invalid delivery area polygon", polygonErr)
+		}
+
+		branchPolygons[area.BranchID] = append(branchPolygons[area.BranchID], polygon)
 	}
 
+	deliveryPoint := geo.Point{Lat: lat, Lng: lng}
 	var selectedBranchID uuid.UUID
 	hasCandidate := false
 	closestDistance := 0.0
 	for _, branch := range branches {
 		isServiceableBranch := false
 		branchZones := branchPolygons[branch.ID]
-		if len(branchZones) > 0 {
-			for _, polygon := range branchZones {
-				if pointInPolygon(lat, lng, polygon) {
-					isServiceableBranch = true
-					break
-				}
-			}
-		} else {
-			distanceKM := haversineDistanceKM(branch.Latitude, branch.Longitude, lat, lng)
-			if distanceKM <= branch.DeliveryRadiusKm {
+		for _, polygon := range branchZones {
+			if polygon.Contains(deliveryPoint) {
 				isServiceableBranch = true
+				break
 			}
 		}
 
@@ -262,7 +257,7 @@ func (service *ServiceManager) resolveDeliveryBranchID(ctx context.Context, merc
 			continue
 		}
 
-		distanceKM := haversineDistanceKM(branch.Latitude, branch.Longitude, lat, lng)
+		distanceKM := geo.HaversineDistanceKM(geo.Point{Lat: branch.Latitude, Lng: branch.Longitude}, deliveryPoint)
 		if !hasCandidate || distanceKM < closestDistance {
 			hasCandidate = true
 			closestDistance = distanceKM
@@ -271,48 +266,10 @@ func (service *ServiceManager) resolveDeliveryBranchID(ctx context.Context, merc
 	}
 
 	if !hasCandidate {
-		return pgtype.UUID{}, domainerr.NewDomainError(http.StatusUnprocessableEntity, domainerr.ValidationError, map[string]string{"location": "outside service area"}, errors.New("outside service area"))
+		return uuid.Nil, domainerr.NewDomainError(http.StatusUnprocessableEntity, domainerr.ValidationError, map[string]string{"location": "outside service area"}, errors.New("outside service area"))
 	}
 
-	return pgtype.UUID{Bytes: selectedBranchID, Valid: true}, nil
-}
-
-func pointInPolygon(lat float64, lng float64, polygon []deliveryZonePoint) bool {
-	inside := false
-	lastIndex := len(polygon) - 1
-
-	for currentIndex := 0; currentIndex < len(polygon); currentIndex++ {
-		xCurrent, yCurrent := polygon[currentIndex].Lng, polygon[currentIndex].Lat
-		xLast, yLast := polygon[lastIndex].Lng, polygon[lastIndex].Lat
-
-		intersects := ((yCurrent > lat) != (yLast > lat)) &&
-			(lng < (xLast-xCurrent)*(lat-yCurrent)/(yLast-yCurrent)+xCurrent)
-		if intersects {
-			inside = !inside
-		}
-
-		lastIndex = currentIndex
-	}
-
-	return inside
-}
-
-func haversineDistanceKM(lat1 float64, lng1 float64, lat2 float64, lng2 float64) float64 {
-	const earthRadiusKM = 6371.0
-
-	deltaLat := degreesToRadians(lat2 - lat1)
-	deltaLng := degreesToRadians(lng2 - lng1)
-	rLat1 := degreesToRadians(lat1)
-	rLat2 := degreesToRadians(lat2)
-
-	a := math.Sin(deltaLat/2)*math.Sin(deltaLat/2) + math.Cos(rLat1)*math.Cos(rLat2)*math.Sin(deltaLng/2)*math.Sin(deltaLng/2)
-	c := 2 * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
-
-	return earthRadiusKM * c
-}
-
-func degreesToRadians(value float64) float64 {
-	return value * math.Pi / 180
+	return selectedBranchID, nil
 }
 
 func (service *ServiceManager) UpdateOrderStatus(ctx context.Context, merchantID uuid.UUID, orderID uuid.UUID, status string) (pgsqlc.UpdateOrderStatusByMerchantRow, *domainerr.DomainError) {

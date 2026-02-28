@@ -4,9 +4,9 @@ All URIs are relative to *http://localhost:8080/api/v1*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**createPaymentMethod**](PaymentsApi.md#createpaymentmethodoperation) | **POST** /payment-methods | Create payment method |
-| [**listPaymentMethods**](PaymentsApi.md#listpaymentmethods) | **GET** /payment-methods | List payment methods |
-| [**payOrder**](PaymentsApi.md#payorderoperation) | **POST** /orders/{id}/pay | Pay order |
+| [**createPaymentMethod**](PaymentsApi.md#createpaymentmethodoperation) | **POST** /owner/payment-methods | Create payment method |
+| [**listPaymentMethods**](PaymentsApi.md#listpaymentmethods) | **GET** /owner/payment-methods | List payment methods |
+| [**payOrder**](PaymentsApi.md#payorderoperation) | **POST** /owner/orders/{id}/pay | Pay order |
 
 
 

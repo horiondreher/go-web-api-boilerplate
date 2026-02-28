@@ -49,6 +49,12 @@ export interface CreateCartItemResponse {
      * @memberof CreateCartItemResponse
      */
     unitPrice?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof CreateCartItemResponse
+     */
+    vatPercent?: number;
 }
 
 /**
@@ -73,6 +79,7 @@ export function CreateCartItemResponseFromJSONTyped(json: any, ignoreDiscriminat
         'productId': json['product_id'] == null ? undefined : json['product_id'],
         'quantity': json['quantity'] == null ? undefined : json['quantity'],
         'unitPrice': json['unit_price'] == null ? undefined : json['unit_price'],
+        'vatPercent': json['vat_percent'] == null ? undefined : json['vat_percent'],
     };
 }
 
@@ -92,6 +99,7 @@ export function CreateCartItemResponseToJSONTyped(value?: CreateCartItemResponse
         'product_id': value['productId'],
         'quantity': value['quantity'],
         'unit_price': value['unitPrice'],
+        'vat_percent': value['vatPercent'],
     };
 }
 

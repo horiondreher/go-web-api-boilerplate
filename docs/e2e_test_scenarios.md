@@ -6,9 +6,12 @@ Base API path: `/api/v1`
 
 Covers end-to-end business rules for:
 - Admin setup
+- Auth lifecycle
 - Owner protected operations
 - Guest checkout
 - Order lifecycle and payment
+- Catalog extensions (discounts/add-ons)
+- Delivery area and VAT administration
 - Tenant isolation and subscription gating
 
 ---
@@ -36,15 +39,36 @@ Covers end-to-end business rules for:
 
 **When** owner:
 1. Logs in via `POST /login` using merchant host
-2. Creates product via `POST /owner/products`
+2. Creates product via `POST /owner/products` **with required `category`**
 3. Sets inventory via `PUT /owner/inventory/{id}`
 4. Creates payment method via `POST /owner/payment-methods`
-5. Lists payment methods via `GET /owner/payment-methods`
+5. Lists products via `GET /owner/products` and `GET /owner/products?category={category}`
+6. Lists payment methods via `GET /owner/payment-methods`
 
 **Then**:
 - Login succeeds (200) with token
 - Protected endpoints require valid JWT and matching host claims
 - Product/inventory/payment method are merchant-scoped and created successfully
+- Product create fails (422) when `category` is missing/empty
+- Product list by category returns only products from the requested category
+
+---
+
+## Scenario 2.1: Admin category CRUD and delete guard
+
+**Given** merchant host is resolvable
+
+**When** admin:
+1. Creates category via `POST /admin/categories`
+2. Lists categories via `GET /admin/categories`
+3. Updates category via `PATCH /admin/categories/{id}`
+4. Tries deleting a category linked to active products via `DELETE /admin/categories/{id}`
+
+**Then**:
+- Create/list/update succeed with merchant-scoped category data
+- Category names are normalized (trimmed/lowercased)
+- Delete linked category fails (422) with validation error
+- Deleting an unlinked category succeeds (200) with `{"deleted": true}`
 
 ---
 
@@ -137,8 +161,8 @@ Covers end-to-end business rules for:
 - Validation indicates required/invalid location
 
 **And for all merchant types**:
-- Delivery location must be within at least one branch delivery radius (`delivery_radius_km`)
-- If outside all branch radii, order creation must fail (422)
+- Delivery location must be within at least one configured delivery area polygon
+- If outside all configured delivery polygons, order creation must fail (422)
 
 ---
 
@@ -185,13 +209,166 @@ Covers end-to-end business rules for:
 
 ---
 
+## Scenario 13: User registration + token lifecycle
+
+**Given** an active merchant host
+
+**When** a user:
+1. Registers via `POST /users`
+2. Logs in via `POST /login`
+3. Renews token via `POST /renew-token`
+4. Fetches profile via `GET /user/{uid}` using bearer token
+
+**Then**:
+- User is created (201)
+- Login succeeds (200) with access/refresh tokens
+- Token renew succeeds (200) with a fresh access token
+- Authenticated profile lookup succeeds (200)
+
+---
+
+## Scenario 14: Branch coordinate validation
+
+**Given** admin creates branch via `POST /admin/branches`
+
+**When** `latitude`/`longitude` is outside valid bounds
+
+**Then**:
+- Request fails (422)
+- Validation indicates invalid branch coordinates
+
+---
+
+## Scenario 15: Delivery area polygon validation and ownership
+
+**Given** merchant A branch exists
+
+**When** admin creates delivery area via `POST /admin/branches/{id}/delivery-areas` with:
+- fewer than 3 points
+- invalid lat/lng points
+- branch ID belonging to another merchant
+
+**Then**:
+- Invalid polygon/coordinates fail with (422)
+- Cross-merchant branch usage fails as unauthorized (401)
+- No delivery area is created for invalid requests
+
+---
+
+## Scenario 16: VAT rule validation and override behavior
+
+**Given** merchant has products and payment methods
+
+**When** admin creates VAT rule via `POST /admin/vat-rules`:
+- with invalid `payment_method_type` (not `cash|card`)
+- with `vat_percent` outside `0..100`
+
+**Then**:
+- Request fails (422)
+
+**And when** valid default and product-specific VAT rules exist:
+- Product-specific rule overrides default for matching payment type
+- Order/cart tax totals reflect the selected rule
+
+---
+
+## Scenario 17: Product discounts and add-on setup
+
+**Given** owner JWT and existing product
+
+**When** owner:
+1. Creates discount via `POST /owner/products/{id}/discounts`
+2. Creates add-on via `POST /owner/products/{id}/addons`
+
+**Then**:
+- Discount is created (201) and merchant-scoped
+- Product add-on is created (201) and merchant-scoped
+
+---
+
+## Scenario 18: Add-on to cart support boundary
+
+**Given** product add-ons exist for a product
+
+**When** guest adds item via `POST /owner/cart/items`
+
+**Then**:
+- Request supports base cart item fields only (`session_id`, `product_id`, `quantity`, `vat_percent`, optional note/prescription)
+- No API contract currently exists to attach add-ons to cart items
+- Add-on pricing is therefore not part of current cart/order E2E assertions
+
+---
+
+## Scenario 19: Payment idempotency guard (already paid)
+
+**Given** an order is already paid
+
+**When** owner calls `POST /owner/orders/{id}/pay` again
+
+**Then**:
+- Request fails (422)
+- Validation indicates order already paid
+
+---
+
+## Scenario 20: Payment method reference format validation
+
+**Given** unpaid order
+
+**When** `payment_method_id` is neither `cash` nor UUID
+
+**Then**:
+- Request fails (422)
+- Validation indicates invalid payment method reference format
+
+---
+
+## Scenario 21: Order request enum validation
+
+**Given** owner/guest creates order via `POST /owner/orders`
+
+**When** `fulfillment_type` is not `pickup|delivery`
+
+**Then**:
+- Request fails (422)
+- Validation indicates invalid fulfillment type
+
+---
+
+## Scenario 22: Invalid order status value validation
+
+**Given** an existing order and owner JWT
+
+**When** status update via `PATCH /owner/orders/{id}/status` uses unknown status value
+
+**Then**:
+- Request fails (422)
+- Validation indicates invalid order status
+
+---
+
+## Scenario 23: Subscription default trial behavior
+
+**Given** merchant has no subscription row
+
+**When** business endpoints are called under that merchant host
+
+**Then**:
+- Merchant context resolves with `trial` status
+- Calls proceed as active/trial (not blocked by 402)
+- Behavior is distinct from explicit inactive statuses
+
+---
+
 ## Suggested execution order
 
 1. Scenario 1
 2. Scenario 2
 3. Scenario 3
 4. Scenario 4
-5. Scenarios 5–12 (negative/guard cases)
+5. Scenarios 13 and 17 (auth lifecycle + catalog extensions)
+6. Scenarios 14–16 (admin validations)
+7. Scenarios 5–12 and 18–23 (negative/guard cases)
 
 ---
 
@@ -201,3 +378,6 @@ Covers end-to-end business rules for:
 - All guard/negative paths fail with expected codes and no invalid side-effects
 - Tenant boundary is never bypassed
 - Guest flow works without JWT only on intended endpoints
+- Token issuance/renew/profile auth chain works as expected
+- VAT and delivery-area rules are validated and reflected in totals/serviceability
+- Current add-on-to-cart limitation is explicit and verified against API contract

@@ -109,6 +109,14 @@ func (adapter *HTTPAdapter) setupRouter() {
 	v1admin.RegisterRoutes(adminRouter, adminWrap, v1admin.Handlers{
 		CreateMerchant:     adapter.createMerchant,
 		CreateBranch:       adapter.createBranch,
+		CreateCategory:     adapter.createCategory,
+		ListCategories:     adapter.listCategories,
+		UpdateCategory:     adapter.updateCategory,
+		DeleteCategory:     adapter.deleteCategory,
+		CreateArea:         adapter.createArea,
+		ListAreas:          adapter.listAreas,
+		CreateZone:         adapter.createZone,
+		AssignServiceZones: adapter.assignBranchServiceZones,
 		CreateDeliveryArea: adapter.createDeliveryArea,
 		CreateVATRule:      adapter.createVATRule,
 		CreateSubscription: adapter.createSubscription,
@@ -117,9 +125,12 @@ func (adapter *HTTPAdapter) setupRouter() {
 
 	ownerRouter := chi.NewRouter()
 	v1owner.RegisterPublicRoutes(ownerRouter, ownerWrap, v1owner.Handlers{
-		CreateCartItem:    adapter.createCartItem,
-		ListDeliveryAreas: adapter.listDeliveryAreas,
-		CreateOrder:       adapter.createOrder,
+		CreateCartItem:            adapter.createCartItem,
+		ListAreas:                 adapter.listAreas,
+		SetSessionArea:            adapter.setSessionArea,
+		CheckDeliveryAvailability: adapter.checkDeliveryAvailability,
+		ListDeliveryAreas:         adapter.listDeliveryAreas,
+		CreateOrder:               adapter.createOrder,
 	})
 
 	ownerRouter.Group(func(r chi.Router) {
@@ -128,6 +139,7 @@ func (adapter *HTTPAdapter) setupRouter() {
 
 		v1owner.RegisterRoutes(r, ownerWrap, v1owner.Handlers{
 			CreateProduct:             adapter.createProduct,
+			ListProducts:              adapter.listProducts,
 			CreateDiscount:            adapter.createDiscount,
 			CreateProductAddon:        adapter.createProductAddon,
 			UpsertInventoryForProduct: adapter.upsertInventoryForProduct,

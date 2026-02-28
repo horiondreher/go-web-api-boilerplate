@@ -37,7 +37,7 @@ const createOrder = `-- name: CreateOrder :one
 INSERT INTO "order" (
     "merchant_id",
   "session_id",
-		"branch_id",
+    "branch_id",
     "cart_id",
     "status",
     "fulfillment_type",
@@ -52,7 +52,7 @@ INSERT INTO "order" (
 VALUES (
     $1,
     $2,
-    $3,
+  NULLIF($3::uuid, '00000000-0000-0000-0000-000000000000'::uuid),
     $4,
     $5,
     $6,
@@ -61,8 +61,8 @@ VALUES (
     $9,
     $10,
     $11,
-	$12,
-	$13
+    $12,
+    $13
 )
 RETURNING "id", "merchant_id", "session_id", "branch_id", "cart_id", "status", "fulfillment_type", "subtotal", "tax", "total", "created_at", "modified_at"
 `
@@ -70,7 +70,7 @@ RETURNING "id", "merchant_id", "session_id", "branch_id", "cart_id", "status", "
 type CreateOrderParams struct {
 	MerchantID          uuid.UUID
 	SessionID           uuid.UUID
-	BranchID            pgtype.UUID
+	BranchID            uuid.UUID
 	CartID              uuid.UUID
 	Status              OrderStatus
 	FulfillmentType     FulfillmentType
@@ -87,7 +87,7 @@ type CreateOrderRow struct {
 	ID              uuid.UUID
 	MerchantID      uuid.UUID
 	SessionID       uuid.UUID
-	BranchID        pgtype.UUID
+	BranchID        uuid.UUID
 	CartID          uuid.UUID
 	Status          OrderStatus
 	FulfillmentType FulfillmentType

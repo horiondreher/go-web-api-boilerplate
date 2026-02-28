@@ -12,7 +12,11 @@ import (
 
 type Querier interface {
 	CountCartItemsByMerchantAndCart(ctx context.Context, arg CountCartItemsByMerchantAndCartParams) (int32, error)
+	CountActiveProductsByMerchantAndCategory(ctx context.Context, arg CountActiveProductsByMerchantAndCategoryParams) (int64, error)
+	CreateArea(ctx context.Context, arg CreateAreaParams) (CreateAreaRow, error)
 	CreateBranch(ctx context.Context, arg CreateBranchParams) (CreateBranchRow, error)
+	CreateBranchServiceZone(ctx context.Context, arg CreateBranchServiceZoneParams) error
+	CreateCategory(ctx context.Context, arg CreateCategoryParams) (CreateCategoryRow, error)
 	CreateCart(ctx context.Context, arg CreateCartParams) (Cart, error)
 	CreateCartItem(ctx context.Context, arg CreateCartItemParams) (CreateCartItemRow, error)
 	CreateDeliveryArea(ctx context.Context, arg CreateDeliveryAreaParams) (CreateDeliveryAreaRow, error)
@@ -27,12 +31,17 @@ type Querier interface {
 	CreateSubscription(ctx context.Context, arg CreateSubscriptionParams) (CreateSubscriptionRow, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	CreateVATRule(ctx context.Context, arg CreateVATRuleParams) (CreateVATRuleRow, error)
+	CreateZone(ctx context.Context, arg CreateZoneParams) (CreateZoneRow, error)
+	CreateZoneArea(ctx context.Context, arg CreateZoneAreaParams) error
+	DeleteCategoryByMerchantAndID(ctx context.Context, arg DeleteCategoryByMerchantAndIDParams) error
+	EnsureProductCategory(ctx context.Context, arg EnsureProductCategoryParams) (EnsureProductCategoryRow, error)
 	EnsureDefaultCashPaymentMethod(ctx context.Context, merchantID uuid.UUID) error
 	GetActiveCartByMerchantAndSession(ctx context.Context, arg GetActiveCartByMerchantAndSessionParams) (Cart, error)
+	GetAreaByID(ctx context.Context, id uuid.UUID) (GetAreaByIDRow, error)
 	GetBranchByMerchantAndID(ctx context.Context, arg GetBranchByMerchantAndIDParams) (GetBranchByMerchantAndIDRow, error)
 	GetCartByMerchantAndID(ctx context.Context, arg GetCartByMerchantAndIDParams) (Cart, error)
 	GetDefaultCashPaymentMethodByMerchant(ctx context.Context, merchantID uuid.UUID) (GetDefaultCashPaymentMethodByMerchantRow, error)
-	GetDefaultVATRuleByMerchantAndPayment(ctx context.Context, merchantID uuid.UUID, paymentMethodType PaymentMethodType) (GetDefaultVATRuleByMerchantAndPaymentRow, error)
+	GetDefaultVATRuleByMerchantAndPayment(ctx context.Context, arg GetDefaultVATRuleByMerchantAndPaymentParams) (GetDefaultVATRuleByMerchantAndPaymentRow, error)
 	GetInventoryByMerchantAndProduct(ctx context.Context, arg GetInventoryByMerchantAndProductParams) (Inventory, error)
 	GetLatestSubscriptionByMerchant(ctx context.Context, merchantID uuid.UUID) (GetLatestSubscriptionByMerchantRow, error)
 	GetMerchantByDomain(ctx context.Context, domain string) (GetMerchantByDomainRow, error)
@@ -41,19 +50,30 @@ type Querier interface {
 	GetOrderByMerchantAndID(ctx context.Context, arg GetOrderByMerchantAndIDParams) (GetOrderByMerchantAndIDRow, error)
 	GetPaymentMethodByMerchantAndID(ctx context.Context, arg GetPaymentMethodByMerchantAndIDParams) (GetPaymentMethodByMerchantAndIDRow, error)
 	GetProductByMerchantAndID(ctx context.Context, arg GetProductByMerchantAndIDParams) (GetProductByMerchantAndIDRow, error)
+	GetSessionAreaByMerchantAndSession(ctx context.Context, arg GetSessionAreaByMerchantAndSessionParams) (GetSessionAreaByMerchantAndSessionRow, error)
 	GetSessionByMerchant(ctx context.Context, arg GetSessionByMerchantParams) (Session, error)
-	GetVATRuleByMerchantProductAndPayment(ctx context.Context, arg GetVATRuleByMerchantProductAndPaymentParams) (GetVATRuleByMerchantProductAndPaymentRow, error)
 	GetUserByMerchantAndEmail(ctx context.Context, arg GetUserByMerchantAndEmailParams) (GetUserByMerchantAndEmailRow, error)
 	GetUserByMerchantAndUID(ctx context.Context, arg GetUserByMerchantAndUIDParams) (GetUserByMerchantAndUIDRow, error)
-	ListCartItemsByMerchantAndCart(ctx context.Context, arg ListCartItemsByMerchantAndCartParams) ([]ListCartItemsByMerchantAndCartRow, error)
+	GetVATRuleByMerchantProductAndPayment(ctx context.Context, arg GetVATRuleByMerchantProductAndPaymentParams) (GetVATRuleByMerchantProductAndPaymentRow, error)
+	GetZoneByMerchantAndID(ctx context.Context, arg GetZoneByMerchantAndIDParams) (GetZoneByMerchantAndIDRow, error)
+	IsAreaDeliverableForMerchant(ctx context.Context, arg IsAreaDeliverableForMerchantParams) (bool, error)
+	ListAreas(ctx context.Context) ([]ListAreasRow, error)
+	ListAreasByCity(ctx context.Context, lower string) ([]ListAreasByCityRow, error)
 	ListBranchesByMerchant(ctx context.Context, merchantID uuid.UUID) ([]ListBranchesByMerchantRow, error)
+	ListCartItemsByMerchantAndCart(ctx context.Context, arg ListCartItemsByMerchantAndCartParams) ([]ListCartItemsByMerchantAndCartRow, error)
+	ListCategoriesByMerchant(ctx context.Context, merchantID uuid.UUID) ([]ListCategoriesByMerchantRow, error)
 	ListDeliveryAreasByMerchant(ctx context.Context, merchantID uuid.UUID) ([]ListDeliveryAreasByMerchantRow, error)
 	ListPaymentMethodsByMerchant(ctx context.Context, merchantID uuid.UUID) ([]ListPaymentMethodsByMerchantRow, error)
+	ListProductsByMerchant(ctx context.Context, merchantID uuid.UUID) ([]ListProductsByMerchantRow, error)
+	ListProductsByMerchantAndCategory(ctx context.Context, arg ListProductsByMerchantAndCategoryParams) ([]ListProductsByMerchantAndCategoryRow, error)
+	ListZoneAreasByMerchantAndZone(ctx context.Context, arg ListZoneAreasByMerchantAndZoneParams) ([]ListZoneAreasByMerchantAndZoneRow, error)
 	MarkOrderPaidByMerchant(ctx context.Context, arg MarkOrderPaidByMerchantParams) (MarkOrderPaidByMerchantRow, error)
 	ReserveInventory(ctx context.Context, arg ReserveInventoryParams) (Inventory, error)
 	SetCartInactive(ctx context.Context, arg SetCartInactiveParams) error
+	UpdateCategoryByMerchantAndID(ctx context.Context, arg UpdateCategoryByMerchantAndIDParams) (UpdateCategoryByMerchantAndIDRow, error)
 	UpdateOrderStatusByMerchant(ctx context.Context, arg UpdateOrderStatusByMerchantParams) (UpdateOrderStatusByMerchantRow, error)
 	UpsertInventoryForProduct(ctx context.Context, arg UpsertInventoryForProductParams) (Inventory, error)
+	UpsertSessionArea(ctx context.Context, arg UpsertSessionAreaParams) error
 }
 
 var _ Querier = (*Queries)(nil)

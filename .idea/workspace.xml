@@ -1,123 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="ALL" />
+  </component>
   <component name="ChangeListManager">
     <list default="true" id="82b3c9d8-6415-400a-927e-fbacd0585f60" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/9d131fbc-82db-4cb4-979e-b2d5b2c3f4bd.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/9d131fbc-82db-4cb4-979e-b2d5b2c3f4bd/storage_v2/_src_/database/go_boilerplate.gvEnXA.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/9d131fbc-82db-4cb4-979e-b2d5b2c3f4bd/storage_v2/_src_/database/go_boilerplate.gvEnXA/schema/information_schema.FNRwLQ.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/9d131fbc-82db-4cb4-979e-b2d5b2c3f4bd/storage_v2/_src_/database/go_boilerplate.gvEnXA/schema/pg_catalog.0S1ZNQ.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/9d131fbc-82db-4cb4-979e-b2d5b2c3f4bd/storage_v2/_src_/database/go_boilerplate.gvEnXA/schema/public.abK9xQ.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources.local.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources.local.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/b04724a9-1207-4af0-aedc-f24f1aaa1d1b.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/b04724a9-1207-4af0-aedc-f24f1aaa1d1b/storage_v2/_src_/database/go_boilerplate.gvEnXA/schema/public.abK9xQ.meta" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/b04724a9-1207-4af0-aedc-f24f1aaa1d1b/storage_v2/_src_/database/go_boilerplate.gvEnXA/schema/public.abK9xQ.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/b04724a9-1207-4af0-aedc-f24f1aaa1d1b/storage_v2/_src_/database/postgres.edMnLQ/schema/public.abK9xQ.meta" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/b04724a9-1207-4af0-aedc-f24f1aaa1d1b/storage_v2/_src_/database/postgres.edMnLQ/schema/public.abK9xQ.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/data_source_mapping.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/Makefile" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmd/http/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/cmd/http/main.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/db/postgres/migration/000001_init.down.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/migration/000001_init.down.sql" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/db/postgres/migration/000001_init.up.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/migration/000001_init.up.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/migration/000002_tenant.down.sql" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/migration/000002_tenant.up.sql" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/migration/000003_domain.down.sql" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/migration/000003_domain.up.sql" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/query/addon.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/query/addon.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/postgres/migration/000006_delivery_area_polygon.down.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/postgres/migration/000006_delivery_area_polygon.up.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/postgres/migration/000007_zones.down.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/postgres/migration/000007_zones.up.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/postgres/migration/000008_product_base_price_and_cart_vat.down.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/postgres/migration/000008_product_base_price_and_cart_vat.up.sql" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/db/postgres/query/branch.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/query/branch.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/query/cart.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/query/cart.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/query/discount.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/query/discount.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/query/inventory.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/query/inventory.sql" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/db/postgres/query/order.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/query/order.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/query/payment_method.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/query/payment_method.sql" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/db/postgres/query/product.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/query/product.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/query/session.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/query/session.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/query/subscription.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/query/subscription.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/query/tenant.sql" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/postgres/query/user.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/query/user.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/postgres/query/vat_rule.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/query/vat_rule.sql" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/db/postgres/schema.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/postgres/schema.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/api_requests_responses.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/api_requests_responses.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/e2e_test_scenarios.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/e2e_test_scenarios.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/docs/openapi.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/openapi.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/apis/TenantsApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/apis/TenantsApi.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/.openapi-generator/FILES" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/.openapi-generator/FILES" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/apis/CartApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/apis/CartApi.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/apis/InventoryApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/apis/InventoryApi.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/apis/OrdersApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/apis/OrdersApi.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/apis/PaymentsApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/apis/PaymentsApi.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/apis/ProductsApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/apis/ProductsApi.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/apis/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/apis/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/CartApi.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/CartApi.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateBranchRequest.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateBranchRequest.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateBranchResponse.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateBranchResponse.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateCartItemRequest.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateCartItemRequest.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateCartItemResponse.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateCartItemResponse.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateProductRequest.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateProductRequest.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateProductResponse.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateProductResponse.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateSubscriptionRequest.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateSubscriptionRequest.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateSubscriptionResponse.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateSubscriptionResponse.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateTenantRequest.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateTenantRequest.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateTenantResponse.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/CreateTenantResponse.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/OrderResponse.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/OrderResponse.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/TenantsApi.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/TenantsApi.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/UpsertInventoryResponse.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/UpsertInventoryResponse.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/InventoryApi.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/InventoryApi.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/OrdersApi.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/OrdersApi.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/PaymentsApi.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/PaymentsApi.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/docs/ProductsApi.md" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/docs/ProductsApi.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateBranchRequest.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateBranchRequest.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateBranchResponse.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateBranchResponse.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateCartItemRequest.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateCartItemRequest.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateCartItemResponse.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateCartItemResponse.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateProductRequest.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateProductRequest.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateProductResponse.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateProductResponse.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateSubscriptionRequest.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateSubscriptionRequest.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateSubscriptionResponse.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateSubscriptionResponse.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateTenantRequest.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateTenantRequest.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateTenantResponse.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/CreateTenantResponse.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/OrderResponse.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/OrderResponse.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/UpsertInventoryResponse.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/UpsertInventoryResponse.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generated/typescript-fetch/models/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/generated/typescript-fetch/models/index.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/go.mod" beforeDir="false" afterPath="$PROJECT_DIR$/go.mod" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/go.sum" beforeDir="false" afterPath="$PROJECT_DIR$/go.sum" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/httperr/encoding.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/httperr/encoding.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/httperr/validation.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/httperr/validation.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/httputils/encoding.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/httputils/encoding.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/middleware/authentication.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/middleware/authentication.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/middleware/keys.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/middleware/keys.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/middleware/logger.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/middleware/logger.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/middleware/request_id.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/middleware/request_id.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/token/paseto.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/token/payload.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/token/payload.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/admin/routes.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/admin/routes.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/auth_helpers_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/auth_helpers_test.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/auth_management.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/cart_inventory_management.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/cart_inventory_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/cart_inventory_handler.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/cart_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/cart_test.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/error_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/error_handler.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/delivery_area_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/delivery_area_test.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/http.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/http.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/inventory_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/inventory_test.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/main_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/main_test.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/order_payment_management.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/merchant_admin_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/merchant_admin_handler.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/order_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/order_test.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/owner/routes.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/owner/routes.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/payment_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/payment_test.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/product_management.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/product_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/product_handler.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/product_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/product_test.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/tenant_management.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/tenant_resolution.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/tenant_test.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/user_management.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/user_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/user_test.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/addon.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/addon.sql.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/adapters/http/v1/sujing_like_e2e_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/http/v1/sujing_like_e2e_test.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/branch.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/branch.sql.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/cart.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/cart.sql.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/discount.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/discount.sql.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/inventory.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/inventory.sql.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/delivery_area.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/delivery_area.sql.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/models.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/models.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/order.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/order.sql.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/payment_method.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/payment_method.sql.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/product.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/product.sql.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/querier.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/querier.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/session.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/session.sql.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/subscription.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/subscription.sql.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/tenant.sql.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/user.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/user.sql.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/domain/domainerr/bcrypt.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/domainerr/bcrypt.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/domain/domainerr/error.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/domainerr/error.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/domain/domainerr/pgsql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/domainerr/pgsql.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/domain/ports/auth_user_service.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/domain/ports/owner_catalog_service.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/domain/ports/owner_commerce_service.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/domain/ports/tenant_admin_service.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/adapters/pgsqlc/vat_rule.sql.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/adapters/pgsqlc/vat_rule.sql.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/domain/ports/catalog_port.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/ports/catalog_port.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/domain/ports/commerce_port.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/ports/commerce_port.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/domain/ports/merchant_admin_port.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/ports/merchant_admin_port.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/domain/ports/types.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/ports/types.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/domain/ports/user_service.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/domain/services/auth_user.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/services/auth_user.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/domain/services/manager.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/domain/services/merchant_admin.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/services/merchant_admin.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/domain/services/owner_catalog.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/services/owner_catalog.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/domain/services/owner_commerce.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/services/owner_commerce.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/domain/services/owner_order_payment.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/domain/services/tenant_admin.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/domain/services/owner_order.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/services/owner_order.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/domain/services/user_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/domain/services/user_test.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/utils/config.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/utils/config.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/utils/logger.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/utils/logger.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/utils/password.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/utils/password.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/utils/random.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/utils/random.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tdd.md" beforeDir="false" afterPath="$PROJECT_DIR$/tdd.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tdd.md" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -135,6 +99,7 @@
       <entry key="agent-panel" value="GPT-5.2-Codex" />
     </selectedModels>
   </component>
+  <component name="GOROOT" url="file://$USER_HOME$/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.25.7.windows-amd64" />
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
@@ -150,30 +115,56 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Docker.docker-compose.yml.postgres: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.go.formatter.settings.were.checked&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;ai-code&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;D:/projects/go-web-api-boilerplate&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Program Files\\JetBrains\\IntelliJ IDEA 2025.3.2\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Docker.docker-compose.yml.postgres: Compose Deployment.executor": "Run",
+    "Go Test.Test_AreaZoneFlow_ManualSessionSelection_AndAvailability in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1.executor": "Run",
+    "Go Test.Test_E2E_SujingStyle_BrowseToCompleteOrder in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1.executor": "Debug",
+    "Go Test.Test_E2E_VAT_FallsBackToCartItemVAT_WhenNoRules in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1.executor": "Run",
+    "Makefile Target.openapi-generate-spec.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.GoLinterPluginOnboarding": "true",
+    "RunOnceActivity.GoLinterPluginStorageMigration": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.go.formatter.settings.were.checked": "true",
+    "RunOnceActivity.go.migrated.go.modules.settings": "true",
+    "RunOnceActivity.go.modules.go.list.on.any.changes.was.set": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "git-widget-placeholder": "ai-code",
+    "go.import.settings.migrated": "true",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "D:/projects/go-web-api-boilerplate",
+    "node.js.detected.package.eslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "go",
+    "ts.external.directory.path": "C:\\Program Files\\JetBrains\\IntelliJ IDEA 2025.3.2\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external",
+    "vue.rearranger.settings.migration": "true"
   },
-  &quot;keyToStringList&quot;: {
-    &quot;DatabaseDriversLRU&quot;: [
-      &quot;postgresql&quot;
+  "keyToStringList": {
+    "DatabaseDriversLRU": [
+      "postgresql"
     ]
   }
-}</component>
-  <component name="RunManager">
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\projects\go-web-api-boilerplate\db\postgres" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Makefile Target.openapi-generate-spec">
+    <configuration default="true" type="JetRunConfigurationType">
+      <module name="go-web-api-boilerplate" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration default="true" type="GoApplicationRunConfiguration" factoryName="Go Application">
       <module name="go-web-api-boilerplate" />
       <working_directory value="$PROJECT_DIR$" />
@@ -181,6 +172,42 @@
       <kind value="FILE" />
       <directory value="$PROJECT_DIR$" />
       <filePath value="$PROJECT_DIR$" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Test_AreaZoneFlow_ManualSessionSelection_AndAvailability in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" type="GoTestRunConfiguration" factoryName="Go Test" temporary="true" nameIsGenerated="true">
+      <module name="go-web-api-boilerplate" />
+      <working_directory value="$PROJECT_DIR$/internal/adapters/http/v1" />
+      <root_directory value="$PROJECT_DIR$" />
+      <kind value="PACKAGE" />
+      <package value="github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <framework value="gotest" />
+      <pattern value="^\QTest_AreaZoneFlow_ManualSessionSelection_AndAvailability\E$" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Test_E2E_SujingStyle_BrowseToCompleteOrder in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" type="GoTestRunConfiguration" factoryName="Go Test" temporary="true" nameIsGenerated="true">
+      <module name="go-web-api-boilerplate" />
+      <working_directory value="$PROJECT_DIR$/internal/adapters/http/v1" />
+      <root_directory value="$PROJECT_DIR$" />
+      <kind value="PACKAGE" />
+      <package value="github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <framework value="gotest" />
+      <pattern value="^\QTest_E2E_SujingStyle_BrowseToCompleteOrder\E$" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Test_E2E_VAT_FallsBackToCartItemVAT_WhenNoRules in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" type="GoTestRunConfiguration" factoryName="Go Test" temporary="true" nameIsGenerated="true">
+      <module name="go-web-api-boilerplate" />
+      <working_directory value="$PROJECT_DIR$/internal/adapters/http/v1" />
+      <root_directory value="$PROJECT_DIR$" />
+      <kind value="PACKAGE" />
+      <package value="github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <framework value="gotest" />
+      <pattern value="^\QTest_E2E_VAT_FallsBackToCartItemVAT_WhenNoRules\E$" />
       <method v="2" />
     </configuration>
     <configuration default="true" type="GoTestRunConfiguration" factoryName="Go Test">
@@ -193,11 +220,11 @@
       <framework value="gotest" />
       <method v="2" />
     </configuration>
-    <configuration default="true" type="JetRunConfigurationType">
-      <module name="go-web-api-boilerplate" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
+    <configuration name="openapi-generate-spec" type="MAKEFILE_TARGET_RUN_CONFIGURATION" factoryName="Makefile" temporary="true">
+      <makefile filename="$PROJECT_DIR$/Makefile" target="openapi-generate-spec" workingDirectory="" arguments="">
+        <envs />
+      </makefile>
+      <method v="2" />
     </configuration>
     <configuration default="true" type="docker-deploy" factoryName="docker-compose.yml" temporary="true">
       <deployment type="docker-compose.yml">
@@ -220,6 +247,10 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Makefile Target.openapi-generate-spec" />
+        <item itemvalue="Go Test.Test_E2E_VAT_FallsBackToCartItemVAT_WhenNoRules in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" />
+        <item itemvalue="Go Test.Test_E2E_SujingStyle_BrowseToCompleteOrder in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" />
+        <item itemvalue="Go Test.Test_AreaZoneFlow_ManualSessionSelection_AndAvailability in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" />
         <item itemvalue="Docker.docker-compose.yml.postgres: Compose Deployment" />
       </list>
     </recent_temporary>
@@ -227,8 +258,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-2fc7cc6b9a17-intellij.indexing.shared.core-IU-253.30387.90" />
-        <option value="bundled-js-predefined-d6986cc7102b-9b0f141eb926-JavaScript-IU-253.30387.90" />
+        <option value="bundled-gosdk-f466f9b0953e-61a6b8fd16fd-org.jetbrains.plugins.go.sharedIndexes.bundled-GO-252.28238.32" />
+        <option value="bundled-js-predefined-d6986cc7102b-a71380e98a7c-JavaScript-GO-252.28238.32" />
       </set>
     </attachedChunks>
   </component>
@@ -241,12 +272,44 @@
       <updated>1771693248607</updated>
       <workItem from="1771693249689" duration="88000" />
       <workItem from="1771693349310" duration="5025000" />
-      <workItem from="1771862344765" duration="800000" />
+      <workItem from="1771862344765" duration="2816000" />
+      <workItem from="1771894777044" duration="832000" />
+      <workItem from="1772188461242" duration="3448000" />
+      <workItem from="1772206931209" duration="14512000" />
+      <workItem from="1772243474113" duration="3917000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VgoProject">
+    <settings-migrated>true</settings-migrated>
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="DlvLineBreakpoint">
+          <url>file://$PROJECT_DIR$/internal/domain/ports/auth_port.go</url>
+          <line>13</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="DlvLineBreakpoint">
+          <url>file://$PROJECT_DIR$/internal/adapters/http/v1/sujing_like_e2e_test.go</url>
+          <line>25</line>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="DlvLineBreakpoint">
+          <url>file://$PROJECT_DIR$/internal/domain/ports/catalog_port.go</url>
+          <line>18</line>
+          <option name="timeStamp" value="4" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
   </component>
   <component name="github-copilot-workspace">
     <instructionFileLocations>

@@ -37,6 +37,24 @@ export interface CreateBranchRequest {
      * @memberof CreateBranchRequest
      */
     code: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateBranchRequest
+     */
+    address: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof CreateBranchRequest
+     */
+    latitude: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof CreateBranchRequest
+     */
+    longitude: number;
 }
 
 /**
@@ -46,6 +64,9 @@ export function instanceOfCreateBranchRequest(value: object): value is CreateBra
     if (!('merchantId' in value) || value['merchantId'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
     if (!('code' in value) || value['code'] === undefined) return false;
+    if (!('address' in value) || value['address'] === undefined) return false;
+    if (!('latitude' in value) || value['latitude'] === undefined) return false;
+    if (!('longitude' in value) || value['longitude'] === undefined) return false;
     return true;
 }
 
@@ -62,6 +83,9 @@ export function CreateBranchRequestFromJSONTyped(json: any, ignoreDiscriminator:
         'merchantId': json['merchant_id'],
         'name': json['name'],
         'code': json['code'],
+        'address': json['address'],
+        'latitude': json['latitude'],
+        'longitude': json['longitude'],
     };
 }
 
@@ -79,6 +103,9 @@ export function CreateBranchRequestToJSONTyped(value?: CreateBranchRequest | nul
         'merchant_id': value['merchantId'],
         'name': value['name'],
         'code': value['code'],
+        'address': value['address'],
+        'latitude': value['latitude'],
+        'longitude': value['longitude'],
     };
 }
 

@@ -6,9 +6,10 @@
 
 Name | Type
 ------------ | -------------
-`userUid` | string
+`sessionId` | string
 `productId` | string
 `quantity` | number
+`vatPercent` | number
 `note` | string
 `prescriptionRef` | string
 
@@ -19,9 +20,10 @@ import type { CreateCartItemRequest } from ''
 
 // TODO: Update the object below with actual values
 const example = {
-  "userUid": null,
+  "sessionId": null,
   "productId": null,
   "quantity": null,
+  "vatPercent": null,
   "note": null,
   "prescriptionRef": null,
 } satisfies CreateCartItemRequest

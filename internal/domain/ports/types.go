@@ -26,13 +26,12 @@ type NewMerchant struct {
 }
 
 type NewBranch struct {
-	MerchantID       uuid.UUID
-	Name             string
-	Code             string
-	Address          string
-	Latitude         float64
-	Longitude        float64
-	DeliveryRadiusKM float64
+	MerchantID uuid.UUID
+	Name       string
+	Code       string
+	Address    string
+	Latitude   float64
+	Longitude  float64
 }
 
 type NewDeliveryArea struct {
@@ -41,6 +40,25 @@ type NewDeliveryArea struct {
 	Name       string
 	City       string
 	Polygon    []DeliveryZonePoint
+}
+
+type NewArea struct {
+	Name    string
+	City    string
+	Polygon []DeliveryZonePoint
+}
+
+type NewZone struct {
+	MerchantID uuid.UUID
+	Name       string
+	City       string
+	AreaIDs    []uuid.UUID
+}
+
+type AssignBranchZones struct {
+	MerchantID uuid.UUID
+	BranchID   uuid.UUID
+	ZoneIDs    []uuid.UUID
 }
 
 type DeliveryZonePoint struct {
@@ -79,6 +97,38 @@ type MerchantContext struct {
 type NewProduct struct {
 	MerchantID           uuid.UUID
 	Name                 string
+	Category             string
+	Sku                  string
+	BasePrice            int64
+	IsPreorder           bool
+	MadeToOrder          bool
+	RequiresPrescription bool
+	AvailableForDelivery bool
+	AvailableForPickup   bool
+}
+
+type NewCategory struct {
+	MerchantID uuid.UUID
+	Name       string
+}
+
+type UpdateCategory struct {
+	MerchantID uuid.UUID
+	CategoryID uuid.UUID
+	Name       string
+}
+
+type CategorySummary struct {
+	ID         uuid.UUID
+	MerchantID uuid.UUID
+	Name       string
+}
+
+type ProductSummary struct {
+	ID                   uuid.UUID
+	MerchantID           uuid.UUID
+	Name                 string
+	Category             string
 	Sku                  string
 	BasePrice            int64
 	IsPreorder           bool
@@ -129,6 +179,14 @@ type NewOrderLocation struct {
 	City        string
 	Lat         float64
 	Lng         float64
+}
+
+type SetSessionArea struct {
+	MerchantID uuid.UUID
+	SessionID  uuid.UUID
+	AreaID     *uuid.UUID
+	Lat        *float64
+	Lng        *float64
 }
 
 type NewOrder struct {

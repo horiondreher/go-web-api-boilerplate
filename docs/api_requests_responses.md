@@ -53,8 +53,7 @@ Request:
   "code": "BR001",
   "address": "221B Main Street, Karachi",
   "latitude": 24.8607,
-  "longitude": 67.0011,
-  "delivery_radius_km": 8
+  "longitude": 67.0011
 }
 ```
 Response 201:
@@ -66,8 +65,7 @@ Response 201:
   "code": "BR001",
   "address": "221B Main Street, Karachi",
   "latitude": 24.8607,
-  "longitude": 67.0011,
-  "delivery_radius_km": 8
+  "longitude": 67.0011
 }
 ```
 
@@ -95,6 +93,88 @@ Response 201:
     { "lat": 24.925, "lng": 67.110 }
   ],
   "created_at": "2026-02-23T00:00:00Z"
+}
+```
+
+### GET /owner/delivery-areas?city=Karachi
+Returns merchant delivery areas filtered by city (optional query param).
+
+Response 200:
+```json
+[
+  {
+    "id": "uuid",
+    "branch_id": "uuid",
+    "name": "Jauhar",
+    "city": "Karachi",
+    "zones": [
+      { "lat": 24.9209, "lng": 67.1312 },
+      { "lat": 24.9209, "lng": 67.1458 },
+      { "lat": 24.9082, "lng": 67.1458 },
+      { "lat": 24.9082, "lng": 67.1312 }
+    ]
+  }
+]
+```
+
+## 2.1) Categories (admin)
+
+Host header required: merchant domain
+
+### POST /admin/categories
+Request:
+```json
+{
+  "name": "cakes"
+}
+```
+Response 201:
+```json
+{
+  "id": "uuid",
+  "merchant_id": "uuid",
+  "name": "cakes"
+}
+```
+
+### GET /admin/categories
+Response 200:
+```json
+[
+  {
+    "id": "uuid",
+    "merchant_id": "uuid",
+    "name": "cakes"
+  },
+  {
+    "id": "uuid",
+    "merchant_id": "uuid",
+    "name": "beverages"
+  }
+]
+```
+
+### PATCH /admin/categories/{id}
+Request:
+```json
+{
+  "name": "desserts"
+}
+```
+Response 200:
+```json
+{
+  "id": "uuid",
+  "merchant_id": "uuid",
+  "name": "desserts"
+}
+```
+
+### DELETE /admin/categories/{id}
+Response 200:
+```json
+{
+  "deleted": true
 }
 ```
 
@@ -236,9 +316,9 @@ Request:
 ```json
 {
   "name": "Chocolate Cake",
+  "category": "cakes",
   "sku": "CAKE-001",
-  "price": 1299,
-  "vat_percent": 15,
+  "base_price": 1299,
   "is_preorder": false,
   "made_to_order": false,
   "requires_prescription": false,
@@ -252,9 +332,32 @@ Response 201:
   "id": "uuid",
   "merchant_id": "uuid",
   "name": "Chocolate Cake",
+  "category": "cakes",
   "sku": "CAKE-001",
-  "price": 1299
+  "base_price": 1299
 }
+```
+
+### GET /owner/products?category=cakes
+Auth required: Bearer token + merchant claims
+
+Response 200:
+```json
+[
+  {
+    "id": "uuid",
+    "merchant_id": "uuid",
+    "name": "Chocolate Cake",
+    "category": "cakes",
+    "sku": "CAKE-001",
+    "base_price": 1299,
+    "is_preorder": false,
+    "made_to_order": false,
+    "requires_prescription": false,
+    "available_for_delivery": true,
+    "available_for_pickup": true
+  }
+]
 ```
 
 ### POST /owner/products/{id}/discounts
@@ -338,6 +441,7 @@ Request:
   "session_id": "uuid",
   "product_id": "uuid",
   "quantity": 2,
+  "vat_percent": 15,
   "note": "Less sugar",
   "prescription_ref": null
 }
@@ -349,7 +453,8 @@ Response 200:
   "cart_id": "uuid",
   "product_id": "uuid",
   "quantity": 2,
-  "unit_price": 1299
+  "unit_price": 1299,
+  "vat_percent": 15
 }
 ```
 
@@ -526,7 +631,8 @@ Response 200:
 - Business endpoints can return subscription-inactive responses depending on subscription status.
 - Frontend `session_id` is persisted in backend cart (`cart.session_id`) and copied into order (`order.session_id`) at checkout.
 - Delivery orders are allowed when the location falls in at least one configured delivery-area zone for a branch.
-- If a branch has no zones configured, delivery falls back to radius check using `delivery_radius_km`.
 - Named delivery areas can be populated per branch via `POST /admin/branches/{id}/delivery-areas` and fetched via `GET /owner/delivery-areas`.
+- Product category is required in API payloads and returned as a category name string.
+- Categories are normalized in storage (`category` table + `product.category_id`) and can be managed via `/admin/categories` CRUD.
 - VAT is resolved by payment type using `POST /admin/vat-rules` (supports merchant default and product-specific overrides).
 - For exact validation/error variations, check tests in internal/adapters/http/v1.

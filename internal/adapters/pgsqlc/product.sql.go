@@ -12,35 +12,75 @@ import (
 	"github.com/google/uuid"
 )
 
-const createProduct = `-- name: CreateProduct :one
-INSERT INTO "product" (
-    "merchant_id",
-    "name",
-    "sku",
-	"base_price",
-    "is_preorder",
-    "made_to_order",
-    "requires_prescription",
-    "available_for_delivery",
-    "available_for_pickup"
+const ensureProductCategory = `-- name: EnsureProductCategory :one
+INSERT INTO "category" (
+	"merchant_id",
+	"name"
 )
 VALUES (
-    $1,
-    $2,
-    $3,
-    $4,
-    $5,
-    $6,
-    $7,
-    $8,
-	$9
+	$1,
+	$2
 )
-RETURNING "id", "merchant_id", "name", "sku", "base_price", "is_preorder", "made_to_order", "requires_prescription", "available_for_delivery", "available_for_pickup", "created_at", "modified_at"
+ON CONFLICT ("merchant_id", "name") WHERE "deleted_at" IS NULL
+DO UPDATE SET
+	"modified_at" = CURRENT_TIMESTAMP
+RETURNING "id", "name"
+`
+
+type EnsureProductCategoryParams struct {
+	MerchantID uuid.UUID
+	Name       string
+}
+
+type EnsureProductCategoryRow struct {
+	ID   uuid.UUID
+	Name string
+}
+
+func (q *Queries) EnsureProductCategory(ctx context.Context, arg EnsureProductCategoryParams) (EnsureProductCategoryRow, error) {
+	row := q.db.QueryRow(ctx, ensureProductCategory, arg.MerchantID, arg.Name)
+	var i EnsureProductCategoryRow
+	err := row.Scan(&i.ID, &i.Name)
+	return i, err
+}
+
+const createProduct = `-- name: CreateProduct :one
+WITH created AS (
+		INSERT INTO "product" (
+				"merchant_id",
+				"name",
+				"category_id",
+				"sku",
+				"base_price",
+				"is_preorder",
+				"made_to_order",
+				"requires_prescription",
+				"available_for_delivery",
+				"available_for_pickup"
+		)
+		VALUES (
+				$1,
+				$2,
+				$3,
+				$4,
+				$5,
+				$6,
+				$7,
+				$8,
+				$9,
+				$10
+		)
+		RETURNING "id", "merchant_id", "name", "category_id", "sku", "base_price", "is_preorder", "made_to_order", "requires_prescription", "available_for_delivery", "available_for_pickup", "created_at", "modified_at"
+)
+SELECT created."id", created."merchant_id", created."name", c."name" AS "category", created."sku", created."base_price", created."is_preorder", created."made_to_order", created."requires_prescription", created."available_for_delivery", created."available_for_pickup", created."created_at", created."modified_at"
+FROM created
+INNER JOIN "category" c ON c."id" = created."category_id" AND c."deleted_at" IS NULL
 `
 
 type CreateProductParams struct {
 	MerchantID           uuid.UUID
 	Name                 string
+	CategoryID           uuid.UUID
 	Sku                  string
 	BasePrice            int64
 	IsPreorder           bool
@@ -54,6 +94,7 @@ type CreateProductRow struct {
 	ID                   uuid.UUID
 	MerchantID           uuid.UUID
 	Name                 string
+	Category             string
 	Sku                  string
 	BasePrice            int64
 	IsPreorder           bool
@@ -69,6 +110,7 @@ func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) (C
 	row := q.db.QueryRow(ctx, createProduct,
 		arg.MerchantID,
 		arg.Name,
+		arg.CategoryID,
 		arg.Sku,
 		arg.BasePrice,
 		arg.IsPreorder,
@@ -82,6 +124,7 @@ func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) (C
 		&i.ID,
 		&i.MerchantID,
 		&i.Name,
+		&i.Category,
 		&i.Sku,
 		&i.BasePrice,
 		&i.IsPreorder,
@@ -96,11 +139,12 @@ func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) (C
 }
 
 const getProductByMerchantAndID = `-- name: GetProductByMerchantAndID :one
-SELECT "id", "merchant_id", "name", "sku", "base_price", "is_preorder", "made_to_order", "requires_prescription", "available_for_delivery", "available_for_pickup", "created_at", "modified_at"
-FROM "product"
-WHERE "merchant_id" = $1
-  AND "id" = $2
-  AND "deleted_at" IS NULL
+SELECT p."id", p."merchant_id", p."name", c."name" AS "category", p."sku", p."base_price", p."is_preorder", p."made_to_order", p."requires_prescription", p."available_for_delivery", p."available_for_pickup", p."created_at", p."modified_at"
+FROM "product" p
+INNER JOIN "category" c ON c."id" = p."category_id" AND c."deleted_at" IS NULL
+WHERE p."merchant_id" = $1
+	AND p."id" = $2
+	AND p."deleted_at" IS NULL
 LIMIT 1
 `
 
@@ -113,6 +157,7 @@ type GetProductByMerchantAndIDRow struct {
 	ID                   uuid.UUID
 	MerchantID           uuid.UUID
 	Name                 string
+	Category             string
 	Sku                  string
 	BasePrice            int64
 	IsPreorder           bool
@@ -131,6 +176,7 @@ func (q *Queries) GetProductByMerchantAndID(ctx context.Context, arg GetProductB
 		&i.ID,
 		&i.MerchantID,
 		&i.Name,
+		&i.Category,
 		&i.Sku,
 		&i.BasePrice,
 		&i.IsPreorder,
@@ -142,4 +188,128 @@ func (q *Queries) GetProductByMerchantAndID(ctx context.Context, arg GetProductB
 		&i.ModifiedAt,
 	)
 	return i, err
+}
+
+const listProductsByMerchant = `-- name: ListProductsByMerchant :many
+SELECT p."id", p."merchant_id", p."name", c."name" AS "category", p."sku", p."base_price", p."is_preorder", p."made_to_order", p."requires_prescription", p."available_for_delivery", p."available_for_pickup", p."created_at", p."modified_at"
+FROM "product" p
+INNER JOIN "category" c ON c."id" = p."category_id" AND c."deleted_at" IS NULL
+WHERE p."merchant_id" = $1
+	AND p."deleted_at" IS NULL
+ORDER BY p."name" ASC
+`
+
+type ListProductsByMerchantRow struct {
+	ID                   uuid.UUID
+	MerchantID           uuid.UUID
+	Name                 string
+	Category             string
+	Sku                  string
+	BasePrice            int64
+	IsPreorder           bool
+	MadeToOrder          bool
+	RequiresPrescription bool
+	AvailableForDelivery bool
+	AvailableForPickup   bool
+	CreatedAt            time.Time
+	ModifiedAt           time.Time
+}
+
+func (q *Queries) ListProductsByMerchant(ctx context.Context, merchantID uuid.UUID) ([]ListProductsByMerchantRow, error) {
+	rows, err := q.db.Query(ctx, listProductsByMerchant, merchantID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListProductsByMerchantRow{}
+	for rows.Next() {
+		var i ListProductsByMerchantRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.MerchantID,
+			&i.Name,
+			&i.Category,
+			&i.Sku,
+			&i.BasePrice,
+			&i.IsPreorder,
+			&i.MadeToOrder,
+			&i.RequiresPrescription,
+			&i.AvailableForDelivery,
+			&i.AvailableForPickup,
+			&i.CreatedAt,
+			&i.ModifiedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listProductsByMerchantAndCategory = `-- name: ListProductsByMerchantAndCategory :many
+SELECT p."id", p."merchant_id", p."name", c."name" AS "category", p."sku", p."base_price", p."is_preorder", p."made_to_order", p."requires_prescription", p."available_for_delivery", p."available_for_pickup", p."created_at", p."modified_at"
+FROM "product" p
+INNER JOIN "category" c ON c."id" = p."category_id" AND c."deleted_at" IS NULL
+WHERE p."merchant_id" = $1
+	AND lower(c."name") = lower($2)
+	AND p."deleted_at" IS NULL
+ORDER BY p."name" ASC
+`
+
+type ListProductsByMerchantAndCategoryParams struct {
+	MerchantID uuid.UUID
+	Category   string
+}
+
+type ListProductsByMerchantAndCategoryRow struct {
+	ID                   uuid.UUID
+	MerchantID           uuid.UUID
+	Name                 string
+	Category             string
+	Sku                  string
+	BasePrice            int64
+	IsPreorder           bool
+	MadeToOrder          bool
+	RequiresPrescription bool
+	AvailableForDelivery bool
+	AvailableForPickup   bool
+	CreatedAt            time.Time
+	ModifiedAt           time.Time
+}
+
+func (q *Queries) ListProductsByMerchantAndCategory(ctx context.Context, arg ListProductsByMerchantAndCategoryParams) ([]ListProductsByMerchantAndCategoryRow, error) {
+	rows, err := q.db.Query(ctx, listProductsByMerchantAndCategory, arg.MerchantID, arg.Category)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListProductsByMerchantAndCategoryRow{}
+	for rows.Next() {
+		var i ListProductsByMerchantAndCategoryRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.MerchantID,
+			&i.Name,
+			&i.Category,
+			&i.Sku,
+			&i.BasePrice,
+			&i.IsPreorder,
+			&i.MadeToOrder,
+			&i.RequiresPrescription,
+			&i.AvailableForDelivery,
+			&i.AvailableForPickup,
+			&i.CreatedAt,
+			&i.ModifiedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

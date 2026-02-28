@@ -63,7 +63,7 @@ export class InventoryApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
 
-        let urlPath = `/inventory/{id}`;
+        let urlPath = `/owner/inventory/{id}`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         return {

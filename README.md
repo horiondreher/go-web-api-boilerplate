@@ -33,6 +33,14 @@ Just writing some golang with things that I like to see in a Web API
 make openapi-check
 ```
 
+- Generate bundled/resolved spec:
+
+```bash
+make openapi-generate-spec
+```
+
+Generated spec path: `docs/openapi.generated.yaml`
+
 - Start Swagger UI (Try it Out):
 
 ```bash

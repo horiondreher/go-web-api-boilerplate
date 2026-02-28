@@ -8,8 +8,7 @@ Name | Type
 ------------ | -------------
 `name` | string
 `sku` | string
-`price` | number
-`vatPercent` | number
+`basePrice` | number
 `isPreorder` | boolean
 `madeToOrder` | boolean
 `requiresPrescription` | boolean
@@ -25,8 +24,7 @@ import type { CreateProductRequest } from ''
 const example = {
   "name": null,
   "sku": null,
-  "price": null,
-  "vatPercent": null,
+  "basePrice": null,
   "isPreorder": null,
   "madeToOrder": null,
   "requiresPrescription": null,

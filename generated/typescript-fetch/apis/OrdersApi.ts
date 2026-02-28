@@ -63,7 +63,7 @@ export class OrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
 
-        let urlPath = `/orders`;
+        let urlPath = `/owner/orders`;
 
         return {
             path: urlPath,
@@ -117,7 +117,7 @@ export class OrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
 
-        let urlPath = `/orders/{id}/status`;
+        let urlPath = `/owner/orders/{id}/status`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         return {

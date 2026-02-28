@@ -11,6 +11,7 @@ Name | Type
 `productId` | string
 `quantity` | number
 `unitPrice` | number
+`vatPercent` | number
 
 ## Example
 
@@ -24,6 +25,7 @@ const example = {
   "productId": null,
   "quantity": null,
   "unitPrice": null,
+  "vatPercent": null,
 } satisfies CreateCartItemResponse
 
 console.log(example)
