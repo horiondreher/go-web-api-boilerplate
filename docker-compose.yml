@@ -1,7 +1,7 @@
 services:
   postgres:
     container_name: postgres
-    image: postgres:16.2
+    image: postgis/postgis:16-3.4
     restart: always
     environment:
       - POSTGRES_DB=${POSTGRES_DB}
@@ -39,6 +39,7 @@ services:
       - TOKEN_SYMMETRIC_KEY=${TOKEN_SYMMETRIC_KEY}
       - ACCESS_TOKEN_DURATION=${ACCESS_TOKEN_DURATION}
       - REFRESH_TOKEN_DURATION=${REFRESH_TOKEN_DURATION}
+      - GATEWAY_SHARED_SECRET=${GATEWAY_SHARED_SECRET}
 
 volumes:
   data-volume:

@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="ALL" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="eacce663-bc10-4ebc-a1e2-4f9ba7b45ea6" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources.local.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources.local.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/openapi.gen.go" beforeDir="false" afterPath="$PROJECT_DIR$/api/openapi.gen.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/openapi.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/api/openapi.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmd/http/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/cmd/http/main.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/actor/presentation/http.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/actor/presentation/http.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/cart/app/access.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/cart/app/access.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/cart/app/can_view.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/cart/app/can_view.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/cart/app/commerce_cart.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/cart/app/commerce_cart.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/cart/app/discount_resolution.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/cart/app/discount_resolution.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/cart/app/roles.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/cart/app/roles.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/cart/presentation/http.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/cart/presentation/http.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/cart/service.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/cart/service.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/catalog/presentation/read_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/catalog/presentation/read_handler.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/catalog/presentation/write_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/catalog/presentation/write_handler.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/catalog/service.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/catalog/service.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/commerce/service.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/commerce/store/postgres.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/commerce/store/postgres.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/commerce/types.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/commerce/types.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/core/runtime.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/core/runtime.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/coverage/presentation/read_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/coverage/presentation/read_handler.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/coverage/presentation/write_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/coverage/presentation/write_handler.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/coverage/service.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/coverage/service.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/http/v1/adapter.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/http/v1/adapter.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/http/v1/openapi_server.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/app/access.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/app/can_view.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/app/commerce_http.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/app/commerce_merchant.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/app/discount_resolution.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/app/e2e_merchant_flow_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/merchant/e2e_merchant_flow_test.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/app/merchant.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/app/merchant_bootstrap.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/app/merchant_query.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/app/roles.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/app/service.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/app/support.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/presentation/handler.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/merchant/service.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/merchant/service.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/order/app/access.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/order/app/access.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/order/app/can_view.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/order/app/can_view.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/order/app/commerce_order.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/order/app/commerce_order.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/order/app/http.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/order/app/http.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/order/app/roles.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/order/app/roles.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/order/app/service.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/order/app/service.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/order/presentation/handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/order/presentation/handler.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/order/service.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/order/service.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/report/app/service.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/report/app/service.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/report/presentation/handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/report/presentation/handler.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/report/service.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/report/service.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/utils/numbers.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/utils/numbers.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pkg/db/migration.go" beforeDir="false" afterPath="$PROJECT_DIR$/pkg/db/migration.go" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CopilotPersistence">
+    <persistenceIdMap>
+      <entry key="_D:/projects/go-delivery-app" value="3AJVE0YaNN5M3KI2bXbHNxaK5Z2" />
+    </persistenceIdMap>
+  </component>
+  <component name="CopilotUserSelectedModel">
+    <selectedModels>
+      <entry key="chat-panel" value="GPT-5.2-Codex" />
+      <entry key="agent-panel" value="GPT-5.2-Codex" />
+    </selectedModels>
+  </component>
+  <component name="GOROOT" url="file://$USER_HOME$/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.25.7.windows-amd64" />
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GoLibraries">
+    <option name="indexEntireGoPath" value="true" />
+  </component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 0
+}</component>
+  <component name="ProjectId" id="3AJVE0YaNN5M3KI2bXbHNxaK5Z2" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;Docker.docker-compose.yml.postgres: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Go Test.TestCartPayloadSnapshotsV1 in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1.executor&quot;: &quot;Run&quot;,
+    &quot;Go Test.TestGetCartDetail_ReturnsCartSummaryResponse in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1.executor&quot;: &quot;Run&quot;,
+    &quot;Go Test.TestTDD_AdminAndMerchantCreationFlow in github.com/horiondreher/go-web-api-boilerplate/internal/merchant.executor&quot;: &quot;Run&quot;,
+    &quot;Makefile Target.build.executor&quot;: &quot;Run&quot;,
+    &quot;Makefile Target.generate.executor&quot;: &quot;Run&quot;,
+    &quot;Makefile Target.openapi.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.GoLinterPluginOnboarding&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.GoLinterPluginStorageMigration&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.go.formatter.settings.were.checked&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.go.migrated.go.modules.settings&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.go.modules.go.list.on.any.changes.was.set&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;SHELLCHECK.PATH&quot;: &quot;C:\\Users\\User\\AppData\\Roaming\\JetBrains\\GoLand2025.2\\plugins\\Shell Script\\shellcheck.exe&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;structure&quot;,
+    &quot;go.import.settings.migrated&quot;: &quot;true&quot;,
+    &quot;go.sdk.automatically.set&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/projects/go-delivery-app&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.github.copilot.settings.ApplicationConfigurable&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  },
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;postgresql&quot;
+    ]
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="D:\projects\go-delivery-app\internal\merchant" />
+      <recent name="D:\projects\go-delivery-app\internal\report" />
+      <recent name="D:\projects\go-delivery-app\internal\order" />
+      <recent name="D:\projects\go-delivery-app\internal\coverage" />
+      <recent name="D:\projects\go-delivery-app\internal\commerce" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Go Test.TestTDD_AdminAndMerchantCreationFlow in github.com/horiondreher/go-web-api-boilerplate/internal/merchant">
+    <configuration default="true" type="GoApplicationRunConfiguration" factoryName="Go Application">
+      <module name="go-delivery-app" />
+      <working_directory value="$PROJECT_DIR$" />
+      <kind value="FILE" />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <method v="2" />
+    </configuration>
+    <configuration name="TestCartPayloadSnapshotsV1 in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" type="GoTestRunConfiguration" factoryName="Go Test" temporary="true" nameIsGenerated="true">
+      <module name="go-delivery-app" />
+      <working_directory value="$PROJECT_DIR$/internal/adapters/http/v1" />
+      <root_directory value="$PROJECT_DIR$" />
+      <kind value="PACKAGE" />
+      <package value="github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <framework value="gotest" />
+      <pattern value="^\QTestCartPayloadSnapshotsV1\E$" />
+      <method v="2" />
+    </configuration>
+    <configuration name="TestGetCartDetail_ReturnsCartSummaryResponse in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" type="GoTestRunConfiguration" factoryName="Go Test" temporary="true" nameIsGenerated="true">
+      <module name="go-delivery-app" />
+      <working_directory value="$PROJECT_DIR$/internal/adapters/http/v1" />
+      <root_directory value="$PROJECT_DIR$" />
+      <kind value="PACKAGE" />
+      <package value="github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <framework value="gotest" />
+      <pattern value="^\QTestGetCartDetail_ReturnsCartSummaryResponse\E$" />
+      <method v="2" />
+    </configuration>
+    <configuration name="TestTDD_AdminAndMerchantCreationFlow in github.com/horiondreher/go-web-api-boilerplate/internal/merchant" type="GoTestRunConfiguration" factoryName="Go Test" temporary="true" nameIsGenerated="true">
+      <module name="go-delivery-app" />
+      <working_directory value="$PROJECT_DIR$/internal/merchant" />
+      <root_directory value="$PROJECT_DIR$" />
+      <kind value="PACKAGE" />
+      <package value="github.com/horiondreher/go-web-api-boilerplate/internal/merchant" />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <framework value="gotest" />
+      <pattern value="^\QTestTDD_AdminAndMerchantCreationFlow\E$" />
+      <method v="2" />
+    </configuration>
+    <configuration default="true" type="GoTestRunConfiguration" factoryName="Go Test">
+      <module name="go-delivery-app" />
+      <working_directory value="$PROJECT_DIR$" />
+      <kind value="DIRECTORY" />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <framework value="gotest" />
+      <method v="2" />
+    </configuration>
+    <configuration default="true" type="JetRunConfigurationType">
+      <module name="go-delivery-app" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="KotlinStandaloneScriptRunConfigurationType">
+      <module name="go-delivery-app" />
+      <option name="filePath" />
+      <method v="2" />
+    </configuration>
+    <configuration name="openapi" type="MAKEFILE_TARGET_RUN_CONFIGURATION" factoryName="Makefile" temporary="true">
+      <makefile filename="$PROJECT_DIR$/Makefile" target="openapi" workingDirectory="" arguments="">
+        <envs />
+      </makefile>
+      <method v="2" />
+    </configuration>
+    <configuration default="true" type="docker-deploy" factoryName="docker-compose.yml" temporary="true">
+      <deployment type="docker-compose.yml">
+        <settings />
+      </deployment>
+      <method v="2" />
+    </configuration>
+    <configuration name="docker-compose.yml.postgres: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
+      <deployment type="docker-compose.yml">
+        <settings>
+          <option name="services">
+            <list>
+              <option value="postgres" />
+            </list>
+          </option>
+          <option name="sourceFilePath" value="docker-compose.yml" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Go Test.TestTDD_AdminAndMerchantCreationFlow in github.com/horiondreher/go-web-api-boilerplate/internal/merchant" />
+        <item itemvalue="Go Test.TestGetCartDetail_ReturnsCartSummaryResponse in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" />
+        <item itemvalue="Go Test.TestCartPayloadSnapshotsV1 in github.com/horiondreher/go-web-api-boilerplate/internal/adapters/http/v1" />
+        <item itemvalue="Docker.docker-compose.yml.postgres: Compose Deployment" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-2fc7cc6b9a17-intellij.indexing.shared.core-IU-253.30387.90" />
+        <option value="bundled-js-predefined-d6986cc7102b-9b0f141eb926-JavaScript-IU-253.30387.90" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="eacce663-bc10-4ebc-a1e2-4f9ba7b45ea6" name="Changes" comment="" />
+      <created>1772310547074</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1772310547074</updated>
+      <workItem from="1772827076891" duration="7388000" />
+      <workItem from="1772844717903" duration="403000" />
+      <workItem from="1772848138579" duration="153000" />
+      <workItem from="1772848304089" duration="2715000" />
+      <workItem from="1772895035592" duration="598000" />
+      <workItem from="1772904288009" duration="10094000" />
+      <workItem from="1772921595721" duration="3867000" />
+      <workItem from="1772937787745" duration="4976000" />
+      <workItem from="1773074832010" duration="3898000" />
+      <workItem from="1773174326680" duration="1967000" />
+      <workItem from="1773177449357" duration="77000" />
+      <workItem from="1773185596030" duration="353000" />
+      <workItem from="1773432589524" duration="643000" />
+      <workItem from="1773510146583" duration="3892000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="DlvLineBreakpoint">
+          <url>file://$PROJECT_DIR$/pkg/http-tools/v1/cart_payload_flow_test.go</url>
+          <line>42</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="DlvLineBreakpoint">
+          <url>file://$PROJECT_DIR$/pkg/http-tools/v1/cart_payload_flow_test.go</url>
+          <line>108</line>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="DlvLineBreakpoint">
+          <url>file://$PROJECT_DIR$/internal/actor/http.go</url>
+          <line>107</line>
+          <option name="timeStamp" value="3" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="DlvLineBreakpoint">
+          <url>file://$PROJECT_DIR$/internal/commerce/store/postgres.go</url>
+          <line>106</line>
+          <option name="timeStamp" value="4" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+    <watches-manager>
+      <configuration name="GoTestRunConfiguration">
+        <watch expression="authHeader" />
+      </configuration>
+    </watches-manager>
+  </component>
+  <component name="github-copilot-workspace">
+    <instructionFileLocations>
+      <option value=".github/instructions" />
+    </instructionFileLocations>
+    <promptFileLocations>
+      <option value=".github/prompts" />
+    </promptFileLocations>
+  </component>
+</project>
